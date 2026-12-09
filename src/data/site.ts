@@ -9,7 +9,7 @@ export const site = {
   linkedin: 'https://www.linkedin.com/in/gabriel-roger-gr88',
   github: 'https://github.com/Gabyscote',
   // Le « ?v= » force les navigateurs à recharger le CV quand il change : augmente-le à chaque nouvelle version
-  cv: `${base}CV_Gabriel_Roger.pdf?v=11`,
+  cv: `${base}CV_Gabriel_Roger.pdf?v=12`,
   // Où j'habite, où j'étudie : deux choses distinctes
   habite: "Notre-Dame-d'Aliermont (76)",
   etudie: 'Need for School, Rouen',
