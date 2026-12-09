@@ -1,0 +1,105 @@
+---
+// L'app « Portfolio » : une vraie app Mac, avec sa barre latérale (comme Photos ou le Finder)
+// et son contenu à droite. Les trois pages du portfolio (accueil, étude de cas, à propos) la partagent.
+import Fenetre from './Fenetre.astro';
+import './app.css';
+import { getProjets, getAutresProjets } from '../data/contenu';
+import { site, base } from '../data/site';
+
+interface Props {
+  titre: string;
+  chemin: { nom: string; href?: string }[];
+  couleur?: string;
+  actif: string; // « tout », « apropos » ou l'identifiant d'un projet
+}
+
+const { titre, chemin, couleur = site.couleur, actif } = Astro.props;
+const projets = await getProjets();
+const autres = await getAutresProjets();
+const lien = (id: string) => `${base}projets/${id}/`;
+---
+
+<Fenetre
+  id="portfolio"
+  titre={titre}
+  navigateur
+  ouverte
+  fermerVers={base}
+  chemin={chemin}
+  couleur={couleur}
+  classe="fenetre--app"
+  position="left:max(1rem, 3vw);top:calc(var(--haut) + 0.9rem);width:min(86rem, 94vw);height:calc(100svh - var(--haut) - var(--bas) - 1.8rem)"
+>
+  <div class="app">
+    <nav class="app__cote" aria-label="Portfolio">
+      <ul class="app__groupe">
+        <li>
+          <a href={`${base}portfolio/`} aria-current={actif === 'tout' ? 'page' : undefined}>
+            <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="2.5" width="6" height="6" rx="1.5" /><rect x="11.5" y="2.5" width="6" height="6" rx="1.5" /><rect x="2.5" y="11.5" width="6" height="6" rx="1.5" /><rect x="11.5" y="11.5" width="6" height="6" rx="1.5" /></svg>
+            Tous les projets
+          </a>
+        </li>
+        <li>
+          <a href={`${base}a-propos/`} aria-current={actif === 'apropos' ? 'page' : undefined}>
+            <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="7" r="3.2" /><path d="M3.8 17c.7-3.2 3.2-5 6.2-5s5.5 1.8 6.2 5" /></svg>
+            À propos
+          </a>
+        </li>
+      </ul>
+
+      <p class="app__rubrique" id="cote-projets">Projets</p>
+      <ul class="app__groupe" aria-labelledby="cote-projets">
+        {
+          projets.map((p) => (
+            <li>
+              <a href={lien(p.id)} aria-current={actif === p.id ? 'page' : undefined}>
+                <span class="app__tag" style={`--c:${p.data.couleur}`} aria-hidden="true" />
+                {p.data.court}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+
+      {
+        autres.length > 0 && (
+          <>
+            <p class="app__rubrique" id="cote-autres">Autres projets</p>
+            <ul class="app__groupe" aria-labelledby="cote-autres">
+              {autres.map((p) => (
+                <li>
+                  <a href={lien(p.id)} aria-current={actif === p.id ? 'page' : undefined}>
+                    <span class="app__tag" style={`--c:${p.data.couleur}`} aria-hidden="true" />
+                    {p.data.court}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </>
+        )
+      }
+
+      <p class="app__rubrique" id="cote-docs">Documents</p>
+      <ul class="app__groupe" aria-labelledby="cote-docs">
+        <li>
+          <a href={site.cv} target="_blank" rel="noopener">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.5h6.5L15.5 6.5V17a.5.5 0 0 1-.5.5H5a.5.5 0 0 1-.5-.5V3a.5.5 0 0 1 .5-.5Z" /><path d="M11.5 2.5v4h4" /></svg>
+            CV.pdf
+          </a>
+        </li>
+        <li>
+          <a href={`mailto:${site.email}?subject=Alternance%20en%20design%20num%C3%A9rique`}>
+            <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="4.5" width="15" height="11" rx="2" /><path d="m3 5.5 7 5.5 7-5.5" /></svg>
+            M'écrire
+          </a>
+        </li>
+      </ul>
+
+      <p class="app__dispo"><span class="led" aria-hidden="true"></span>Disponible en alternance</p>
+    </nav>
+
+    <div class="app__contenu" data-defile>
+      <slot />
+    </div>
+  </div>
+</Fenetre>

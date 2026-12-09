@@ -7,14 +7,14 @@
 import { ClientRouter } from 'astro:transitions';
 import { Image, getImage } from 'astro:assets';
 import '@fontsource-variable/jetbrains-mono/wght.css';
+import '@fontsource-variable/inter';
 import './bureau.css';
 import Icone from './Icone.astro';
 import Fenetre from './Fenetre.astro';
 import Logo from './Logo.astro';
 import IconeProjet from './IconeProjet.astro';
 import Miniature from './Miniature.astro';
-import apercuCv from '../assets/bureau/apercu-cv-v4.png';
-import apercuCvImpression from '../assets/bureau/apercu-cv-impression-v1.png';
+import apercuCv from '../assets/bureau/apercu-cv-v5.png';
 import apercuLisezMoi from '../assets/bureau/apercu-lisez-moi.png';
 import apercuAPropos from '../assets/bureau/apercu-a-propos.png';
 import apercuParcours from '../assets/bureau/apercu-parcours.png';
@@ -79,7 +79,6 @@ const recherchables = [
   { type: 'Action', titre: 'Me contacter', sous: site.email, icone: 'mail', mots: 'contact email mail message écrire alternance', ouvrir: 'contact' },
   { type: 'Action', titre: "Copier l'adresse e-mail", sous: site.email, icone: 'mail', mots: 'copier email mail adresse', copier: site.email },
   { type: 'Document', titre: 'CV.pdf', sous: 'Mon CV en PDF', icone: 'pdf', mots: 'cv curriculum pdf', externe: site.cv },
-  { type: 'Document', titre: 'CV à imprimer.pdf', sous: 'Version claire, économe en encre', icone: 'pdf', mots: 'cv curriculum pdf imprimer impression blanc', externe: site.cvImpression },
   { type: 'Lien', titre: 'LinkedIn', sous: 'Mon profil', icone: 'lien', mots: 'linkedin réseau profil', externe: site.linkedin },
   { type: 'App', titre: 'Finder', sous: 'Les projets par catégorie', icone: 'finder', mots: 'finder fichiers dossiers catégories parcourir', ouvrir: 'finder' },
   { type: 'App', titre: 'Terminal', sous: 'Pour les curieux', icone: 'terminal', mots: 'terminal console commande zsh', ouvrir: 'terminal' },
@@ -124,7 +123,6 @@ const recherchables = [
         <a href={portfolio}>Ouvrir le portfolio</a>
         <a href={aPropos}>À propos de Gabriel</a>
         <a href={site.cv} target="_blank" rel="noopener">Ouvrir le CV</a>
-        <a href={site.cvImpression} target="_blank" rel="noopener">CV à imprimer (fond blanc)</a>
         <hr />
         <button type="button" data-aligner>Aligner les icônes</button>
         <a href={base} data-tout-fermer>Ranger le bureau</a>
@@ -402,15 +400,6 @@ const recherchables = [
                   <Miniature src={apercuCv} />
                   <span class="finder__nom">CV.pdf</span>
                   <span class="finder__col">Document PDF</span>
-                  <span class="finder__col"></span>
-                  <span class="finder__col">2026</span>
-                </a>
-              </li>
-              <li data-type="document" data-texte="CV curriculum PDF imprimer impression blanc">
-                <a href={site.cvImpression} target="_blank" rel="noopener" class="finder__element">
-                  <Miniature src={apercuCvImpression} />
-                  <span class="finder__nom">CV à imprimer.pdf</span>
-                  <span class="finder__col">Version claire, économe en encre</span>
                   <span class="finder__col"></span>
                   <span class="finder__col">2026</span>
                 </a>
@@ -1291,9 +1280,19 @@ const recherchables = [
         if (!n || n.hidden || (e.target as HTMLElement).closest('.notif, [data-notif]')) return;
         cacherNotif();
       });
-      if (!sessionStorage.getItem('notif-vue')) {
+      // Elle n'arrive que sur le bureau (pas par-dessus un projet ouvert depuis un lien),
+      // et repart seule au bout de quelques secondes, comme une vraie bannière de macOS
+      if (!sessionStorage.getItem('notif-vue') && !document.getElementById('fen-portfolio')) {
         sessionStorage.setItem('notif-vue', '1');
-        setTimeout(montrerNotif, 1400);
+        setTimeout(() => {
+          montrerNotif();
+          const n = notif();
+          let survol = false;
+          n.addEventListener('pointerenter', () => (survol = true));
+          n.addEventListener('pointerleave', () => (survol = false));
+          const partir = () => (survol ? setTimeout(partir, 2000) : cacherNotif());
+          setTimeout(partir, 9000);
+        }, 1400);
       }
 
       // ---------- Recherche façon Spotlight ----------
@@ -1887,9 +1886,9 @@ const recherchables = [
 
       // Les blocs d'une étude de cas apparaissent quand on y arrive
       function apparitions(f: HTMLElement) {
-        const blocs = f.querySelectorAll<HTMLElement>('.pf .bloc--media .bloc__media, .pf-suite');
+        const blocs = f.querySelectorAll<HTMLElement>('.pf .bloc--media .bloc__media, .suite');
         if (!blocs.length || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-        const corps = f.querySelector('.fenetre__corps')!;
+        const corps = f.querySelector('[data-defile]') ?? f.querySelector('.fenetre__corps')!;
         const obs = new IntersectionObserver(
           (entrees) =>
             entrees.forEach((en) => {

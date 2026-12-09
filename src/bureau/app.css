@@ -1,0 +1,783 @@
+/* ==========================================================================
+   L'app « Portfolio » : une app Mac comme Photos ou Contacts.
+   Barre latérale translucide à gauche, contenu blanc à droite,
+   la police du système (SF Pro sur Mac, Inter ailleurs), le violet comme couleur d'accentuation.
+   ========================================================================== */
+
+.fenetre--app {
+  --app-texte: #1d1d1f;
+  --app-texte-2: #6e6e73;
+  --app-texte-3: #86868b;
+  --app-trait: rgb(0 0 0 / 0.1);
+  --app-creux: #f5f4f8;
+  --app-accent: var(--violet);
+  --app-cote: 14rem;
+}
+
+.fenetre--app .fenetre__corps {
+  overflow: hidden;
+  container: portfolio / inline-size;
+  background: #fff;
+}
+
+.app {
+  display: grid;
+  grid-template-columns: var(--app-cote) minmax(0, 1fr);
+  height: 100%;
+  color: var(--app-texte);
+}
+
+/* ---------- Barre d'outils unifiée : la barre latérale passe sous les feux, comme sur macOS récent ---------- */
+@media (min-width: 56.01rem) {
+  .fenetre--app .fenetre__barre {
+    grid-template-columns: calc(var(--app-cote) - 0.75rem) minmax(0, 1fr) 4.5rem;
+    height: 3.1rem;
+    border-bottom-color: transparent;
+    background:
+      linear-gradient(to right, transparent calc(var(--app-cote) - 1px), var(--app-trait) calc(var(--app-cote) - 1px), var(--app-trait) var(--app-cote), transparent var(--app-cote)),
+      linear-gradient(to right, rgb(244 242 250 / 0.92) var(--app-cote), #fff var(--app-cote));
+  }
+
+  .fenetre--app .outils {
+    gap: 0.15rem;
+    padding-left: 0.6rem;
+  }
+
+  .fenetre--app .outils__adresse {
+    justify-content: flex-start;
+    max-width: none;
+    margin: 0 0 0 0.4rem;
+    padding: 0;
+    background: transparent;
+    font-size: 15px;
+  }
+
+  .fenetre--app .outils__adresse > span:not(.outils__sep):not(.outils__pastille):not(.sr-only) {
+    font-weight: 700;
+  }
+
+  .fenetre--app .app__contenu {
+    box-shadow: inset 0 1px 0 var(--app-trait);
+  }
+}
+
+/* ---------- Barre latérale ---------- */
+.app__cote {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.35rem 0.6rem 1rem;
+  overflow-y: auto;
+  border-right: 1px solid var(--app-trait);
+  background: rgb(244 242 250 / 0.86);
+  backdrop-filter: blur(30px) saturate(1.6);
+  font-size: 13px;
+}
+
+.app__rubrique {
+  margin: 1.1rem 0 0.2rem;
+  padding: 0 0.6rem;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--app-texte-3);
+}
+
+.app__groupe {
+  display: grid;
+  gap: 1px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.app__groupe a {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 1.85rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 6px;
+  color: var(--app-texte);
+  text-decoration: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.app__groupe a:hover {
+  background: rgb(0 0 0 / 0.05);
+}
+
+.app__groupe a[aria-current='page'] {
+  background: rgb(0 0 0 / 0.09);
+  font-weight: 600;
+}
+
+.app__groupe svg {
+  flex: none;
+  width: 1.05rem;
+  height: 1.05rem;
+  fill: none;
+  stroke: var(--app-accent);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* La pastille de couleur d'un projet, comme un tag du Finder */
+.app__tag {
+  flex: none;
+  display: inline-block;
+  width: 0.7rem;
+  height: 0.7rem;
+  margin-inline: 0.18rem;
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.14);
+}
+
+.app__dispo {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: auto;
+  padding: 1.2rem 0.6rem 0;
+  font-size: 12px;
+  color: var(--app-texte-2);
+}
+
+/* ---------- Contenu ---------- */
+.app__contenu {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  container: portfolio / inline-size;
+  scroll-padding-top: 1rem;
+}
+
+.vue {
+  --marge: clamp(1.25rem, 4.5cqi, 3.25rem);
+  padding: clamp(1.75rem, 4cqi, 3rem) var(--marge) 4rem;
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.vue h1,
+.vue h2,
+.vue h3 {
+  text-wrap: balance;
+}
+
+.vue p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+.vue ::selection {
+  background: color-mix(in srgb, var(--app-accent) 26%, transparent);
+}
+
+.vue__entete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  margin-bottom: 1.1rem;
+  padding-bottom: 0.7rem;
+  border-bottom: 1px solid var(--app-trait);
+}
+
+.vue__entete h2 {
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.vue__entete p,
+.vue__entete a {
+  font-size: 13px;
+  color: var(--app-texte-2);
+}
+
+.vue__entete a {
+  color: var(--app-accent);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.vue__entete a:hover {
+  text-decoration: underline;
+}
+
+/* ---------- Boutons, façon macOS ---------- */
+.boutons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.bouton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.5rem;
+  padding: 0 1.1rem;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--app-texte);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  box-shadow:
+    0 0 0 0.5px rgb(0 0 0 / 0.18),
+    0 1px 2px rgb(0 0 0 / 0.08);
+  transition: background-color 0.15s;
+}
+
+.bouton:hover {
+  background: #f5f5f7;
+}
+
+.bouton:active {
+  background: #ebebef;
+}
+
+.bouton--accent {
+  background: var(--app-accent);
+  color: #fff;
+  box-shadow:
+    0 0 0 0.5px rgb(40 10 120 / 0.5),
+    0 1px 2px rgb(40 10 120 / 0.25);
+}
+
+.bouton--accent:hover {
+  background: #5d2ef0;
+}
+
+.bouton--accent:active {
+  background: #5124db;
+}
+
+/* ==========================================================================
+   Tous les projets
+   ========================================================================== */
+.vue--tout {
+  display: grid;
+  gap: clamp(2.5rem, 5cqi, 3.75rem);
+}
+
+.presente {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.presente__photo {
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center 30%;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.08);
+}
+
+.presente__texte {
+  display: grid;
+  gap: 0.7rem;
+  max-width: 44rem;
+}
+
+.presente__nom {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--app-texte-2);
+}
+
+.presente h1 {
+  font-size: clamp(1.6rem, 3cqi, 2.15rem);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  max-width: 26ch;
+}
+
+.presente__texte > p:not(.presente__nom) {
+  font-size: clamp(15px, 1.6cqi, 17px);
+  color: var(--app-texte-2);
+  max-width: 62ch;
+}
+
+.presente .boutons {
+  margin-top: 0.5rem;
+}
+
+/* La galerie : les couvertures en grand, sur la couleur du projet */
+.galerie {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: 2rem 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.galerie--petite {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 12.5rem), 1fr));
+  gap: 1.5rem 1rem;
+}
+
+.vignette {
+  display: grid;
+  gap: 0.15rem;
+  color: inherit;
+  text-decoration: none;
+  border-radius: 12px;
+}
+
+.vignette:focus-visible {
+  outline: none;
+}
+
+.vignette__image {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  margin-bottom: 0.6rem;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--c);
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.06);
+  transition: box-shadow 0.2s var(--ease);
+}
+
+.vignette__image img {
+  transition: transform 0.5s var(--ease);
+}
+
+/* Une affiche posée, une capture dans sa fenêtre, une image libre */
+.vignette__image--affiche img {
+  width: auto;
+  height: 82%;
+  box-shadow: 0 14px 28px -10px rgb(0 0 0 / 0.5);
+}
+
+.vignette__image--navigateur img {
+  width: 82%;
+  height: auto;
+  border-radius: 6px;
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.1),
+    0 14px 28px -12px rgb(0 0 0 / 0.5);
+}
+
+.vignette__image--libre img {
+  width: 86%;
+  height: 86%;
+  object-fit: contain;
+  filter: drop-shadow(0 12px 18px rgb(0 0 0 / 0.3));
+}
+
+/* Survol et sélection : le contour bleu-violet du Finder */
+.vignette:hover .vignette__image img {
+  transform: scale(1.035);
+}
+
+.vignette:focus-visible .vignette__image,
+.vignette:active .vignette__image {
+  box-shadow:
+    inset 0 0 0 1px rgb(0 0 0 / 0.06),
+    0 0 0 3px #fff,
+    0 0 0 6px var(--app-accent);
+}
+
+.vignette__nom {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.vignette__titre {
+  font-size: 14px;
+  color: var(--app-texte-2);
+  line-height: 1.4;
+}
+
+.vignette__meta {
+  font-size: 12.5px;
+  color: var(--app-texte-3);
+}
+
+/* ==========================================================================
+   Une étude de cas
+   ========================================================================== */
+.pf {
+  --titre: var(--ui);
+  --papier: #fff;
+  --encre: var(--app-texte);
+  --encre-2: var(--app-texte-2);
+}
+
+.vue--projet {
+  padding: 0;
+}
+
+/* L'image du projet, en grand sur sa couleur */
+.scene {
+  display: grid;
+  place-items: center;
+  padding: clamp(2rem, 6cqi, 4.5rem) var(--marge);
+  background: var(--c);
+}
+
+.scene .couv {
+  width: 100%;
+}
+
+.scene .couv--navigateur {
+  width: min(100%, 50rem, 80svh);
+}
+
+.scene .couv--affiche img {
+  max-height: min(46svh, 30rem);
+}
+
+.scene .couv--libre img {
+  max-height: min(44svh, 28rem);
+}
+
+.fiche {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(16rem, 1fr);
+  gap: clamp(2rem, 5cqi, 4rem);
+  align-items: start;
+  padding: clamp(2rem, 4cqi, 3rem) var(--marge) 0;
+}
+
+.fiche__texte {
+  display: grid;
+  gap: 0.85rem;
+  justify-items: start;
+}
+
+.fiche__nom {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--app-texte-2);
+}
+
+.fiche h1 {
+  font-size: clamp(2rem, 4.6cqi, 3.3rem);
+  font-weight: 700;
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+  max-width: 18ch;
+}
+
+.fiche__resume {
+  font-size: clamp(16px, 1.8cqi, 19px);
+  line-height: 1.5;
+  color: var(--app-texte-2);
+  max-width: 54ch;
+}
+
+/* « Lire les informations » : les libellés à droite, en gris, comme dans le Finder */
+.infos {
+  padding: 1rem 1.1rem 1.1rem;
+  border-radius: 12px;
+  background: var(--app-creux);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.infos .infos__titre {
+  margin-bottom: 0.7rem;
+  font-weight: 700;
+}
+
+.infos dl {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0;
+}
+
+.infos dl > div {
+  display: grid;
+  grid-template-columns: 5.2rem minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+.infos dt {
+  text-align: right;
+  color: var(--app-texte-2);
+}
+
+.infos dd {
+  margin: 0;
+}
+
+.vue--projet .recit {
+  padding-top: clamp(3rem, 7cqi, 5rem);
+}
+
+.pf .bloc h2 {
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.suite {
+  padding: 2.5rem var(--marge) 4rem;
+  border-top: 1px solid var(--app-trait);
+}
+
+/* ==========================================================================
+   À propos : une fiche de l'app Contacts
+   ========================================================================== */
+.vue--contact {
+  display: grid;
+  gap: 2.75rem;
+  width: min(100%, 46rem);
+  margin-inline: auto;
+}
+
+.contact {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 0.2rem;
+}
+
+.contact__photo {
+  width: 8rem;
+  height: 8rem;
+  margin-bottom: 0.8rem;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center 28%;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.08);
+}
+
+.contact h1 {
+  font-size: 1.9rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.contact__metier {
+  color: var(--app-texte-2);
+}
+
+.contact__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin: 1.2rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.contact__actions a {
+  display: grid;
+  justify-items: center;
+  gap: 0.3rem;
+  min-width: 4.2rem;
+  color: var(--app-accent);
+  font-size: 12px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.contact__actions span {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: var(--app-creux);
+  transition: background-color 0.15s;
+}
+
+.contact__actions a:hover span {
+  background: color-mix(in srgb, var(--app-accent) 14%, #fff);
+}
+
+.contact__actions svg {
+  width: 1.2rem;
+  height: 1.2rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Les champs de la fiche : libellé à droite, valeur à gauche */
+.champs {
+  display: grid;
+  margin: 0;
+  border-top: 1px solid var(--app-trait);
+}
+
+.champs > div {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr);
+  gap: 1rem;
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--app-trait);
+}
+
+.champs dt {
+  text-align: right;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--app-texte-2);
+}
+
+.champs dd {
+  margin: 0;
+}
+
+.champs dd a {
+  color: var(--app-accent);
+  text-decoration: none;
+}
+
+.champs dd a:hover {
+  text-decoration: underline;
+}
+
+.champs__notes dd {
+  display: grid;
+  gap: 0.8rem;
+  max-width: 60ch;
+}
+
+.groupe h2 {
+  margin-bottom: 0.7rem;
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+/* Une liste groupée, comme dans les Réglages */
+.liste {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-radius: 12px;
+  background: var(--app-creux);
+}
+
+.liste li {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.9rem 1.1rem;
+}
+
+.liste li + li {
+  border-top: 1px solid var(--app-trait);
+}
+
+.liste h3 {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.liste__tete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.15rem 1rem;
+}
+
+.liste__tete span {
+  font-size: 13px;
+  color: var(--app-texte-2);
+}
+
+.liste p {
+  font-size: 14px;
+  color: var(--app-texte-2);
+}
+
+.liste .liste__ou {
+  color: var(--app-texte);
+}
+
+.liste__lien {
+  justify-self: start;
+  margin-top: 0.2rem;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--app-accent);
+  text-decoration: none;
+}
+
+.liste__lien:hover {
+  text-decoration: underline;
+}
+
+/* ==========================================================================
+   Fenêtre étroite et iPhone : plus de barre latérale, le contenu prend tout
+   ========================================================================== */
+@container portfolio (max-width: 46rem) {
+  .app {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .app__cote {
+    display: none;
+  }
+}
+
+@container portfolio (max-width: 46rem) {
+  .fiche {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .presente {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .champs > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .champs dt {
+    text-align: left;
+  }
+
+  .infos dl > div {
+    grid-template-columns: 5.2rem minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 56rem) {
+  .fenetre--app .fenetre__corps {
+    padding-bottom: 0;
+  }
+
+  .app__contenu {
+    padding-bottom: 2.2rem;
+  }
+
+  .bouton {
+    min-height: 2.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vignette__image img {
+    transition: none;
+  }
+
+  .vignette:hover .vignette__image img {
+    transform: none;
+  }
+}

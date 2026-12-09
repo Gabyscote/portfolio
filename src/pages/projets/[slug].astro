@@ -3,9 +3,9 @@
 import { render } from 'astro:content';
 import { Image } from 'astro:assets';
 import Layout from '../../bureau/Layout.astro';
-import Fenetre from '../../bureau/Fenetre.astro';
+import AppPortfolio from '../../bureau/AppPortfolio.astro';
 import Couverture from '../../bureau/Couverture.astro';
-import '../../bureau/portfolio.css';
+import '../../bureau/recit.css';
 import { base as siteBase } from '../../data/site';
 import { getProjets, getAutresProjets } from '../../data/contenu';
 
@@ -31,35 +31,48 @@ const { data } = projet;
 const { Content } = await render(projet);
 const base = siteBase;
 
-// La fiche du projet : quelques repères courts dans l'en-tête, puis les outils en étiquettes
+// La fiche du projet, présentée comme la fenêtre « Lire les informations » du Mac
 const fiche = [
+  ['Type', data.disciplines],
+  ['Année', String(data.annee)],
+  ['Cadre', data.cadre],
   ['Mon rôle', data.role],
   ['Durée', data.duree],
-  ['Cadre', data.cadre],
   ...(data.equipe ? [['Équipe', data.equipe]] : []),
+  ['Outils', data.outils.join(', ')],
+  ['Livrables', data.livrables.join(', ')],
 ];
 ---
 
 <Layout titre={data.titre} description={data.resume}>
-  <Fenetre
-    id="portfolio"
+  <AppPortfolio
     titre={`${data.titre}, étude de cas`}
-    navigateur
-    ouverte
-    fermerVers={base}
     chemin={[{ nom: 'Portfolio', href: `${base}portfolio/` }, { nom: data.court }]}
     couleur={data.couleur}
-    position="left:max(1rem, 3.5vw);top:calc(var(--haut) + 0.9rem);width:min(84rem, 93vw);height:calc(100svh - var(--haut) - var(--bas) - 1.8rem)"
+    actif={projet.id}
   >
-    <article class="pf pf-projet" style={`--c:${data.couleur}`} data-encre={data.encre}>
-      <div class="pf-ouverture" aria-hidden="true"></div>
+    <article class="pf vue vue--projet" style={`--c:${data.couleur}`}>
+      <!-- L'image du projet en grand, sur sa couleur, comme dans Coup d'œil -->
+      <div class="scene" data-encre={data.encre}>
+        <Couverture src={data.couverture} alt={data.altCouverture} cadre={data.cadreCouverture} eager sizes="(min-width: 80rem) 56rem, 100vw" />
+      </div>
 
-      <header class="pf-tete">
-        <div class="pf-tete__texte">
-          <p class="pf-tete__meta">{data.disciplines}, {data.annee}</p>
+      <header class="fiche">
+        <div class="fiche__texte">
+          <p class="fiche__nom"><span class="app__tag" style={`--c:${data.couleur}`} aria-hidden="true"></span>{data.court}</p>
           <h1>{data.titre}</h1>
-          <p class="pf-tete__resume">{data.resume}</p>
-          <dl class="pf-tete__fiche">
+          <p class="fiche__resume">{data.resume}</p>
+          {
+            data.lienSite && (
+              <a class="bouton bouton--accent" href={data.lienSite} target="_blank" rel="noopener">
+                Voir le site en ligne
+              </a>
+            )
+          }
+        </div>
+        <section class="infos" aria-label="Informations sur le projet">
+          <p class="infos__titre">Informations</p>
+          <dl>
             {
               fiche.map(([t, v]) => (
                 <div>
@@ -69,46 +82,34 @@ const fiche = [
               ))
             }
           </dl>
-          <ul class="pf-tete__outils" aria-label="Outils utilisés">
-            {data.outils.map((o) => <li>{o}</li>)}
-          </ul>
-          {
-            data.lienSite && (
-              <a class="pf-btn pf-tete__site" href={data.lienSite} target="_blank" rel="noopener">
-                Voir le site en ligne
-              </a>
-            )
-          }
-        </div>
-        <Couverture src={data.couverture} alt={data.altCouverture} cadre={data.cadreCouverture} eager />
+        </section>
       </header>
-
-      <!-- Ce que j'ai produit, juste avant le récit -->
-      <p class="pf-livrables"><span>Livrables</span>{data.livrables.join(', ')}</p>
 
       <div class="recit">
         <Content />
       </div>
 
-      <nav class="pf-suite" aria-labelledby="voir-autre-chose">
-        <h2 id="voir-autre-chose">Voir autre chose</h2>
-        <ul>
+      <nav class="suite" aria-labelledby="voir-autre-chose">
+        <div class="vue__entete">
+          <h2 id="voir-autre-chose">Voir aussi</h2>
+          <a href={`${base}portfolio/`}>Tous les projets</a>
+        </div>
+        <ul class="galerie galerie--petite">
           {
-            autres.map((p) => (
+            autres.slice(0, 4).map((p) => (
               <li>
-                <a href={`${base}projets/${p.id}/`} style={`--c:${p.data.couleur}`}>
-                  <span class="pf-suite__image">
-                    <Image src={p.data.couverture} alt="" widths={[320, 560]} sizes="(min-width: 64rem) 18rem, 45vw" />
+                <a href={`${base}projets/${p.id}/`} class="vignette" style={`--c:${p.data.couleur}`}>
+                  <span class:list={['vignette__image', `vignette__image--${p.data.cadreCouverture ?? 'libre'}`]}>
+                    <Image src={p.data.couverture} alt="" widths={[280, 480]} sizes="(min-width: 80rem) 16rem, 45vw" />
                   </span>
-                  <strong>{p.data.titre}</strong>
-                  <small>{p.data.disciplines}</small>
+                  <span class="vignette__nom">{p.data.court}</span>
+                  <span class="vignette__meta">{p.data.disciplines}</span>
                 </a>
               </li>
             ))
           }
         </ul>
-        <a class="pf-suite__tout" href={`${base}portfolio/`}>Revenir au portfolio</a>
       </nav>
     </article>
-  </Fenetre>
+  </AppPortfolio>
 </Layout>

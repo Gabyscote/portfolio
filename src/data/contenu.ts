@@ -19,7 +19,11 @@ export async function getAutresProjets() {
 // Tout, pour le Finder et la recherche
 export const getTousProjets = tous;
 
-export const accroche = 'Je conçois des identités, des affiches et des interfaces. Et je sais les coder.';
+export const accroche = 'Designer numérique, avec deux ans de développement derrière moi.';
+
+// Ce que je fais, en une phrase : sous l'accroche, dans l'app Portfolio
+export const presentation =
+  "Je fais des affiches, des identités visuelles et des interfaces, et j'intègre moi-même celles qui finissent sur un écran.";
 
 export const recherche =
   "Je cherche une alternance en design numérique ou en communication digitale, au rythme de trois semaines en entreprise pour une semaine à l'école. J'étudie à Rouen, j'habite à Yvetot, et je suis véhiculé.";

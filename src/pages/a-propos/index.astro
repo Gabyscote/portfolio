@@ -1,60 +1,120 @@
 ---
-// L'app Portfolio, page À propos.
+// L'app Portfolio, page À propos : une fiche de l'app Contacts.
 import { Image } from 'astro:assets';
 import Layout from '../../bureau/Layout.astro';
-import Fenetre from '../../bureau/Fenetre.astro';
-import '../../bureau/portfolio.css';
-import { apropos, parcours, savoirFaire, recherche, interets } from '../../data/contenu';
-import { site, base as siteBase } from '../../data/site';
+import AppPortfolio from '../../bureau/AppPortfolio.astro';
+import { apropos, parcours, savoirFaire, interets } from '../../data/contenu';
+import { site, base } from '../../data/site';
 import portrait from '../../assets/moi/portrait.jpg';
 
-const base = siteBase;
+const mail = `mailto:${site.email}?subject=Alternance%20en%20design%20num%C3%A9rique`;
+const champs: [string, string, string?][] = [
+  ['e-mail', site.email, mail],
+  ['LinkedIn', 'gabriel-roger-gr88', site.linkedin],
+  ['habite à', site.habite],
+  ['étudie à', site.etudie],
+  ['mobilité', site.mobilite],
+  ['recherche', "Une alternance en design numérique ou en communication digitale, 3 semaines en entreprise pour 1 à l'école. Disponible dès maintenant."],
+];
 ---
 
 <Layout titre="À propos" description="Qui est Gabriel Roger : du développement au design numérique.">
-  <Fenetre
-    id="portfolio"
+  <AppPortfolio
     titre="À propos de Gabriel Roger"
-    navigateur
-    ouverte
-    fermerVers={base}
     chemin={[{ nom: 'Portfolio', href: `${base}portfolio/` }, { nom: 'À propos' }]}
-    couleur={site.couleur}
-    position="left:max(1rem, 3.5vw);top:calc(var(--haut) + 0.9rem);width:min(84rem, 93vw);height:calc(100svh - var(--haut) - var(--bas) - 1.8rem)"
+    actif="apropos"
   >
-    <article class="pf pf-apropos" style={`--c:${site.couleur}`}>
-      <header class="pf-apropos__tete">
-        <div>
-          <p class="pf-intro__nom">À propos</p>
-          <h1>Du code à l'interface.</h1>
-          {apropos.map((t) => <p class="pf-apropos__texte">{t}</p>)}
-          <dl class="pf-reperes">
-            <div><dt>J'habite à</dt><dd>{site.habite}</dd></div>
-            <div><dt>J'étudie à</dt><dd>{site.etudie}</dd></div>
-            <div><dt>Pour venir</dt><dd>{site.mobilite}</dd></div>
-          </dl>
-        </div>
-        <Image src={portrait} alt="Portrait de Gabriel Roger." widths={[400, 700, 1000]} sizes="(min-width: 64rem) 26rem, 80vw" class="pf-apropos__photo" loading="eager" />
+    <article class="vue vue--contact">
+      <header class="contact">
+        <Image src={portrait} alt="Portrait de Gabriel Roger." widths={[200, 320]} sizes="8rem" class="contact__photo" loading="eager" />
+        <h1>Gabriel Roger</h1>
+        <p class="contact__metier">Designer numérique</p>
+        <ul class="contact__actions">
+          <li>
+            <a href={mail}>
+              <span><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="4.5" width="15" height="11" rx="2" /><path d="m3 5.5 7 5.5 7-5.5" /></svg></span>
+              e-mail
+            </a>
+          </li>
+          <li>
+            <a href={site.linkedin} target="_blank" rel="noopener">
+              <span><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="2.5" width="15" height="15" rx="3" /><path d="M6.5 9v5M6.5 6.2v.1M9.5 14v-5M9.5 11.2c0-1.4.9-2.2 2-2.2s2 .8 2 2.2V14" /></svg></span>
+              LinkedIn
+            </a>
+          </li>
+          <li>
+            <a href={site.cv} target="_blank" rel="noopener">
+              <span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.5h6.5L15.5 6.5V17a.5.5 0 0 1-.5.5H5a.5.5 0 0 1-.5-.5V3a.5.5 0 0 1 .5-.5Z" /><path d="M11.5 2.5v4h4" /></svg></span>
+              CV
+            </a>
+          </li>
+          <li>
+            <a href={`${base}portfolio/`}>
+              <span><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="2.5" width="6" height="6" rx="1.5" /><rect x="11.5" y="2.5" width="6" height="6" rx="1.5" /><rect x="2.5" y="11.5" width="6" height="6" rx="1.5" /><rect x="11.5" y="11.5" width="6" height="6" rx="1.5" /></svg></span>
+              projets
+            </a>
+          </li>
+        </ul>
       </header>
 
-      <section class="pf-apropos__bloc">
-        <h2>Ce que je fais</h2>
-        <ul class="pf-savoir">
+      <dl class="champs">
+        {
+          champs.map(([t, v, href]) => (
+            <div>
+              <dt>{t}</dt>
+              <dd>{href ? <a href={href} target={href.startsWith('http') ? '_blank' : undefined} rel="noopener">{v}</a> : v}</dd>
+            </div>
+          ))
+        }
+        <div class="champs__notes">
+          <dt>notes</dt>
+          <dd>{apropos.map((t) => <p>{t}</p>)}</dd>
+        </div>
+      </dl>
+
+      <section class="groupe" aria-labelledby="t-savoir">
+        <h2 id="t-savoir">Ce que je fais</h2>
+        <ul class="liste">
           {
             savoirFaire.map((s) => (
               <li>
-                <h3>{s.titre}</h3>
+                <div class="liste__tete">
+                  <h3>{s.titre}</h3>
+                  <span>{s.outils.join(', ')}</span>
+                </div>
                 <p>{s.texte}</p>
-                <p class="pf-savoir__outils">{s.outils.join(', ')}</p>
               </li>
             ))
           }
         </ul>
       </section>
 
-      <section class="pf-apropos__bloc">
-        <h2>En dehors du design</h2>
-        <ul class="pf-savoir">
+      <section class="groupe" aria-labelledby="parcours">
+        <h2 id="parcours">Parcours</h2>
+        <ol class="liste liste--parcours">
+          {
+            parcours.map((p) => (
+              <li>
+                <div class="liste__tete">
+                  <h3>{p.quoi}</h3>
+                  <span>{p.quand}</span>
+                </div>
+                <p class="liste__ou">{p.ou}</p>
+                {p.detail && <p>{p.detail}</p>}
+                {p.lien && (
+                  <a href={`${base}projets/${p.lien}/`} class="liste__lien">
+                    Voir le projet
+                  </a>
+                )}
+              </li>
+            ))
+          }
+        </ol>
+      </section>
+
+      <section class="groupe" aria-labelledby="t-hors">
+        <h2 id="t-hors">En dehors du design</h2>
+        <ul class="liste">
           {
             interets.map((i) => (
               <li>
@@ -65,52 +125,6 @@ const base = siteBase;
           }
         </ul>
       </section>
-
-      <section class="pf-apropos__bloc pf-apropos__bloc--parcours" id="parcours">
-        <div>
-          <h2>Parcours</h2>
-          <p class="pf-apropos__intro">Formations et expériences, de la plus récente à la plus ancienne.</p>
-          <div class="pf-filtres" role="radiogroup" aria-label="Afficher">
-            <input type="radio" name="filtre-parcours" id="parcours-tout" checked />
-            <label for="parcours-tout">Tout</label>
-            <input type="radio" name="filtre-parcours" id="parcours-pro" />
-            <label for="parcours-pro">Expériences pro</label>
-            <input type="radio" name="filtre-parcours" id="parcours-formation" />
-            <label for="parcours-formation">Formations</label>
-          </div>
-        </div>
-        <ol class="pf-parcours">
-          {
-            parcours.map((p) => (
-              <li data-type={p.type}>
-                <span class="pf-parcours__quand">{p.quand}</span>
-                <div class="pf-parcours__corps">
-                  <span class:list={['pf-parcours__etiquette', `pf-parcours__etiquette--${p.type}`]}>{p.etiquette}</span>
-                  <strong>{p.quoi}</strong>
-                  <span class="pf-parcours__ou">{p.ou}</span>
-                  {p.detail && <p>{p.detail}</p>}
-                  {p.lien && (
-                    <a href={`${base}projets/${p.lien}/`} class="pf-parcours__lien">
-                      Voir l'étude de cas
-                    </a>
-                  )}
-                </div>
-              </li>
-            ))
-          }
-        </ol>
-      </section>
-
-      <section class="pf-apropos__contact">
-        <h2>Me contacter</h2>
-        <p>{recherche}</p>
-        <div class="pf-boutons">
-          <a class="pf-btn pf-btn--plein" href={`mailto:${site.email}?subject=Alternance%20en%20design%20num%C3%A9rique`}>{site.email}</a>
-          <a class="pf-btn" href={site.cv} target="_blank" rel="noopener">Mon CV</a>
-          <a class="pf-btn" href={site.cvImpression} target="_blank" rel="noopener">CV à imprimer</a>
-          <a class="pf-btn" href={site.linkedin} target="_blank" rel="noopener">LinkedIn</a>
-        </div>
-      </section>
     </article>
-  </Fenetre>
+  </AppPortfolio>
 </Layout>
