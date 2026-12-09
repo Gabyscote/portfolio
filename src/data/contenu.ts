@@ -26,7 +26,7 @@ export const presentation =
   "Je fais des affiches, des identités visuelles et des interfaces, et j'intègre moi-même celles qui finissent sur un écran.";
 
 export const recherche =
-  "Je cherche une alternance en design numérique ou en communication digitale, au rythme de trois semaines en entreprise pour une semaine à l'école. J'étudie à Rouen, j'habite à Yvetot, et je suis véhiculé.";
+  "Je cherche une alternance en design numérique ou en communication digitale, au rythme de trois semaines en entreprise pour une semaine à l'école. J'étudie à Rouen, j'habite à Notre-Dame-d'Aliermont, et je suis véhiculé.";
 
 export const apropos = [
   "Après deux ans de développement, j'ai compris ce qui me manquait : voir ce que je fabrique, et voir qui s'en sert. Rester en arrière-plan ne me suffisait pas. Je me suis tourné vers le design numérique, sans lâcher la technique.",
