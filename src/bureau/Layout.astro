@@ -1905,10 +1905,40 @@ const recherchables = [
         });
       }
 
+
+      // La loupe du dock, comme sur un Mac : l'icône sous la souris grossit, ses voisines un peu moins
+      function loupeDock() {
+        const dock = document.querySelector<HTMLElement>('.dock');
+        if (!dock || dock.dataset.loupe) return;
+        if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        dock.dataset.loupe = '1';
+        let image = 0;
+        const appliquer = (x: number | null) => {
+          dock.querySelectorAll<HTMLElement>('.dock__app').forEach((a) => {
+            const r = a.getBoundingClientRect();
+            const d = x === null ? 999 : Math.abs(x - (r.left + r.width / 2)) / r.width;
+            const k = d >= 2.2 ? 1 : 1 + 0.55 * Math.cos((d / 2.2) * (Math.PI / 2)) ** 2;
+            a.style.setProperty('--loupe', k.toFixed(3));
+          });
+        };
+        dock.addEventListener('pointermove', (e) => {
+          dock.classList.add('suit');
+          cancelAnimationFrame(image);
+          image = requestAnimationFrame(() => appliquer(e.clientX));
+        });
+        dock.addEventListener('pointerleave', () => {
+          cancelAnimationFrame(image);
+          dock.classList.remove('suit');
+          appliquer(null);
+        });
+      }
+
       // ---------- À chaque page ----------
       document.addEventListener('astro:page-load', () => {
         cacherImage();
         fermerSpotlight();
+        loupeDock();
 
         // Les fenêtres réduites dont la page a changé n'existent plus
         document.querySelectorAll<HTMLElement>('[data-restaurer]').forEach((b) => {

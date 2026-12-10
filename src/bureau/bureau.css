@@ -1084,9 +1084,29 @@ button {
   filter: drop-shadow(0 4px 6px rgb(0 0 0 / 0.25));
 }
 
-.dock__app:hover {
-  width: 4.3rem;
-  transform: translateY(-6px);
+.dock__app:active {
+  transform: scale(0.94);
+  transition-duration: 0.1s;
+}
+
+/* Souris : la loupe du dock (script dans Layout.astro). Sinon, un simple soulèvement. */
+@media (hover: hover) and (pointer: fine) {
+  .dock__app {
+    width: calc(3.4rem * var(--loupe, 1));
+    transition: transform 0.2s var(--ease);
+  }
+
+  .dock.suit .dock__app {
+    transition: none;
+  }
+
+  .dock__app:hover {
+    transform: translateY(-4px);
+  }
+
+  .dock__app:active {
+    transform: translateY(-4px) scale(0.94);
+  }
 }
 
 .dock__nom {

@@ -772,7 +772,54 @@
   }
 }
 
+/* Les vignettes arrivent l'une après l'autre */
+@keyframes vignette-entre {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+}
+
+.galerie > li {
+  animation: vignette-entre 0.32s cubic-bezier(0.23, 1, 0.32, 1) backwards;
+  animation-delay: calc(min(var(--n, 0), 9) * 45ms);
+}
+
+.galerie > li:nth-child(1) { --n: 0; }
+.galerie > li:nth-child(2) { --n: 1; }
+.galerie > li:nth-child(3) { --n: 2; }
+.galerie > li:nth-child(4) { --n: 3; }
+.galerie > li:nth-child(5) { --n: 4; }
+.galerie > li:nth-child(6) { --n: 5; }
+.galerie > li:nth-child(7) { --n: 6; }
+.galerie > li:nth-child(8) { --n: 7; }
+.galerie > li:nth-child(9) { --n: 8; }
+.galerie > li:nth-child(n + 10) { --n: 9; }
+
+.vignette {
+  transition: transform 0.16s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.vignette:active {
+  transform: scale(0.97);
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .galerie > li {
+    animation-name: vignette-fondu;
+    animation-delay: 0s;
+  }
+
+  .vignette:active {
+    transform: none;
+  }
+
+  @keyframes vignette-fondu {
+    from {
+      opacity: 0;
+    }
+  }
+
   .vignette__image img {
     transition: none;
   }
