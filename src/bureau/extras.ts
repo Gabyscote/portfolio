@@ -1,27 +1,31 @@
 // Les à-côtés du bureau : plein écran, clic droit, fond d'écran, easter eggs, Grand Prix.
 import { installerF1 } from './f1';
 import { fonds } from './fonds';
+import { ACTIONS, installerExperiences } from './experiences';
 
 type Api = {
   ouvrir: (id: string, point?: { x: number; y: number } | null) => boolean;
   fermer: (f: HTMLElement) => void;
+  devant: (f: HTMLElement) => void;
   mobile: MediaQueryList;
 };
 
 // ---------- Easter eggs : la liste, et ce qu'on a déjà trouvé ----------
 export const OEUFS: { id: string; nom: string; indice: string }[] = [
-  { id: 'konami', nom: 'Le code Konami', indice: '↑ ↑ ↓ ↓ ← → ← → B A, quelque part sur le bureau' },
-  { id: 'f1', nom: 'Le Grand Prix', indice: 'Une commande de deux caractères, dans le Terminal' },
-  { id: 'tour', nom: 'Un tour bouclé', indice: 'Sans sortir de la piste, si possible' },
-  { id: 'sudo', nom: 'Les droits d’administrateur', indice: 'Le Terminal a une commande pour ça' },
-  { id: 'rm', nom: 'Tout effacer', indice: 'La commande la plus dangereuse du monde' },
-  { id: 'matrix', nom: 'La pilule rouge', indice: 'Suivez le lapin blanc' },
-  { id: 'cafe', nom: 'Le café', indice: 'Un designer en a besoin le matin' },
-  { id: 'jarvis', nom: 'L’assistant', indice: 'Celui de Tony Stark, en version maison' },
-  { id: 'corbeille', nom: 'La corbeille', indice: 'Elle est au bout du dock' },
-  { id: 'mac', nom: 'À propos de ce Mac', indice: 'Dans le menu du logo, ou au clic droit' },
-  { id: 'dossier', nom: 'Le bureau rangé', indice: 'Clic droit sur le bureau' },
-  { id: 'curseur', nom: 'Le curseur géant', indice: 'Secouez la souris, comme sur un Mac' },
+  { id: 'gravite', nom: 'Gravité', indice: 'Et si Newton passait par le bureau ? (Terminal ou Spotlight)' },
+  { id: 'retro', nom: 'Macintosh 1984', indice: 'Remontez le temps de quarante ans' },
+  { id: 'mission', nom: 'Mission Control', indice: 'F3, ou le coin en bas à gauche de l’écran' },
+  { id: 'inspecter', nom: 'Inspecteur de design', indice: 'Clic droit sur le bureau, ou ⌥⌘I' },
+  { id: 'veille', nom: 'Économiseur d’écran', indice: 'Le coin en bas à droite, ou deux minutes sans bouger' },
+  { id: 'coin', nom: 'Le coin parfait', indice: 'Attendez que le logo touche pile un coin' },
+  { id: 'redemarrage', nom: 'Redémarrage', indice: 'Le menu du logo, comme sur un vrai Mac' },
+  { id: 'lampe', nom: 'Lampe torche', indice: 'Éteignez la lumière' },
+  { id: 'neige', nom: 'Neige', indice: 'C’est bientôt Noël' },
+  { id: 'paint', nom: 'GabPaint', indice: 'Un logiciel pour dessiner, caché dans Spotlight' },
+  { id: 'f1', nom: 'Grand Prix', indice: 'Une commande de deux caractères, dans le Terminal' },
+  { id: 'tour', nom: 'Un tour bouclé', indice: 'Sans sortir de la piste' },
+  { id: 'konami', nom: 'Le code Konami', indice: '↑ ↑ ↓ ↓ ← → ← → B A' },
+  { id: 'curseur', nom: 'Le curseur géant', indice: 'Secouez la souris' },
 ];
 const CLE_OEUFS = 'oeufs-trouves';
 const lireOeufs = (): string[] => {
@@ -133,16 +137,9 @@ export function etendreTerminal(
     trouver('sudo');
   };
   commandes.rm = (arg) => {
-    if (!/-[a-z]*r[a-z]*f|-[a-z]*f[a-z]*r/.test(arg)) return ecrire("rm : opération refusée, ce bureau est rangé avec soin.", 'erreur');
-    ecrire('Suppression de / en cours… 3 %');
-    const f = fenTerm();
-    f?.classList.remove('tremble');
-    void f?.offsetWidth;
-    f?.classList.add('tremble');
-    setTimeout(() => {
-      ecrire('Non. Ce portfolio m’a demandé trop de travail.', 'erreur');
-      trouver('rm');
-    }, 900);
+    if (!/-[a-z]*r[a-z]*f|-[a-z]*f[a-z]*r/.test(arg)) return ecrire('rm : opération refusée, ce bureau est rangé avec soin.', 'erreur');
+    ecrire('Suppression de / en cours…', 'erreur');
+    setTimeout(() => ACTIONS.panique(), 700);
   };
   commandes.matrix = () => {
     pluieMatrix(ctx.term);
@@ -166,6 +163,20 @@ export function etendreTerminal(
     ouvrir('f1');
   };
   commandes.fond = () => ouvrir('fond');
+  commandes.paint = () => ouvrir('paint');
+  const experience = (id: string, texte: string) => () => {
+    ecrire(texte, 'violet');
+    setTimeout(() => ACTIONS[id]?.(), 250);
+  };
+  commandes.gravite = experience('gravite', 'Désactivation de la gravité… à vos risques et périls.');
+  commandes.retro = experience('retro', 'Retour en 1984. Bienvenue sur Macintosh.');
+  commandes.mission = experience('mission', 'Mission Control.');
+  commandes.veille = experience('veille', 'Mise en veille de l’écran.');
+  commandes.reboot = experience('redemarrer', 'Redémarrage…');
+  commandes.shutdown = experience('eteindre', 'Extinction…');
+  commandes.lampe = experience('lampe', 'Lumières éteintes. Prenez la lampe.');
+  commandes.neige = experience('neige', 'Il neige !');
+  commandes.inspecter = experience('inspecter', 'Inspecteur de design activé.');
   commandes.pleinecran = () => basculerPleinEcran();
   commandes.date = () => ecrire(new Date().toLocaleString('fr-FR', { dateStyle: 'full', timeStyle: 'short' }));
   commandes.pwd = () => ecrire('/Users/gabriel/portfolio');
@@ -199,6 +210,14 @@ export function etendreTerminal(
     ecrire(`cat : ${arg || '?'} : aucun fichier de ce type`, 'erreur');
   };
 
+  commandes['gravité'] = commandes.gravite;
+  commandes['rétro'] = commandes.retro;
+  commandes.redemarrer = commandes.reboot;
+  commandes['redémarrer'] = commandes.reboot;
+  commandes.eteindre = commandes.shutdown;
+  commandes['éteindre'] = commandes.shutdown;
+  commandes.nuit = commandes.lampe;
+  commandes.inspect = commandes.inspecter;
   commandes.coffee = commandes.cafe;
   commandes['café'] = commandes.cafe;
   commandes.course = commandes.f1;
@@ -243,6 +262,7 @@ function pluieMatrix(term: HTMLElement) {
 
 // ---------- Tout le reste ----------
 export function installerExtras(api: Api) {
+  installerExperiences({ ouvrir: (id) => api.ouvrir(id), devant: api.devant, mobile: api.mobile, trouver, banniere });
   // Fond d'écran choisi
   try { appliquerFond(localStorage.getItem(CLE_FOND) ?? 'mac'); } catch { appliquerFond('mac'); }
   majVerrous();

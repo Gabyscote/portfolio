@@ -126,6 +126,27 @@ const corbeille = [
   </div>
 </Fenetre>
 
+<!-- GabPaint -->
+<Fenetre id="paint" titre="GabPaint — Sans titre" position="left:20%;top:calc(2rem + 9%);width:min(46rem, 80vw);height:min(32rem, 74vh)" classe="fenetre--paint">
+  <div class="paint" data-paint>
+    <div class="paint__outils">
+      <button type="button" data-outil="pinceau" aria-pressed="true" title="Pinceau">✎</button>
+      <button type="button" data-outil="spray" aria-pressed="false" title="Bombe">◌</button>
+      <button type="button" data-outil="gomme" aria-pressed="false" title="Gomme">⌫</button>
+      <span class="paint__sep"></span>
+      {['#1d1a26', '#6b3bff', '#c56cff', '#ff6fae', '#ff7a3f', '#ffd23f', '#3fd0ff', '#2fbf71'].map((c, k) => (
+        <button type="button" class="paint__couleur" data-couleur={c} aria-pressed={k === 1 ? 'true' : 'false'} style={`--c:${c}`} aria-label={`Couleur ${c}`} />
+      ))}
+      <span class="paint__sep"></span>
+      <label class="paint__taille">Taille <input type="range" min="1" max="30" value="6" data-paint-taille /></label>
+      <span class="paint__espace"></span>
+      <button type="button" class="paint__texte" data-paint-effacer>Effacer</button>
+      <button type="button" class="paint__texte paint__texte--fort" data-paint-enregistrer>Enregistrer</button>
+    </div>
+    <canvas aria-label="Zone de dessin"></canvas>
+  </div>
+</Fenetre>
+
 <!-- Menu du clic droit sur le bureau -->
 <div class="menu-contextuel" role="menu" hidden aria-label="Menu du bureau">
   <button type="button" role="menuitem" data-ctx="dossier">Nouveau dossier</button>
@@ -133,6 +154,9 @@ const corbeille = [
   <button type="button" role="menuitem" data-ctx="infos">Lire les informations</button>
   <button type="button" role="menuitem" data-ouvrir="fond">Changer le fond d'écran…</button>
   <button type="button" role="menuitem" data-aligner>Aligner les icônes</button>
+  <hr />
+  <button type="button" role="menuitem" data-experience="inspecter">Inspecter le design</button>
+  <button type="button" role="menuitem" data-experience="mission">Mission Control</button>
   <hr />
   <button type="button" role="menuitem" data-plein-ecran>Passer en plein écran</button>
   <button type="button" role="menuitem" data-ouvrir="terminal">Nouveau Terminal</button>
@@ -159,5 +183,6 @@ const corbeille = [
 
 <template data-icone="f1"><Icone type="f1" /></template>
 <template data-icone="reglages"><Icone type="reglages" /></template>
+<template data-icone="paint"><Icone type="paint" /></template>
 <template data-icone="corbeille"><Icone type="corbeille" /></template>
 <template data-icone="mac"><Logo taille="100%" /></template>

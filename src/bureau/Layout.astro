@@ -10,6 +10,7 @@ import '@fontsource-variable/jetbrains-mono/wght.css';
 import '@fontsource-variable/inter';
 import './bureau.css';
 import './extras.css';
+import './experiences.css';
 import Icone from './Icone.astro';
 import Fenetre from './Fenetre.astro';
 import Logo from './Logo.astro';
@@ -89,6 +90,14 @@ const recherchables = [
   { type: 'Réglage', titre: "Fond d'écran", sous: 'Changer le fond du bureau', icone: 'reglages', mots: 'fond écran wallpaper réglages thème couleur', ouvrir: 'fond' },
   { type: 'App', titre: 'Corbeille', sous: 'Ce qui n’a pas été retenu', icone: 'corbeille', mots: 'corbeille poubelle supprimés', ouvrir: 'corbeille' },
   { type: 'App', titre: 'À propos de ce Mac', sous: 'MacGab Pro', icone: 'mac', mots: 'mac à propos ordinateur système', ouvrir: 'mac' },
+  { type: 'App', titre: 'GabPaint', sous: 'Dessinez quelque chose', icone: 'paint', mots: 'paint dessin dessiner peinture pinceau', ouvrir: 'paint' },
+  { type: 'Expérience', titre: 'Mission Control', sous: 'Toutes les fenêtres côte à côte (F3)', icone: 'reglages', mots: 'mission control fenêtres exposé', experience: 'mission' },
+  { type: 'Expérience', titre: 'Gravité', sous: 'Tout tombe. Attrapez et lancez', icone: 'reglages', mots: 'gravité gravite physique tomber', experience: 'gravite' },
+  { type: 'Expérience', titre: 'Macintosh 1984', sous: 'Le bureau en noir et blanc', icone: 'reglages', mots: 'rétro retro 1984 macintosh vieux pixel', experience: 'retro' },
+  { type: 'Expérience', titre: 'Inspecteur de design', sous: 'Tailles, typo et couleurs au survol', icone: 'reglages', mots: 'inspecter inspecteur design typo couleurs mesures', experience: 'inspecter' },
+  { type: 'Expérience', titre: 'Lampe torche', sous: 'Le bureau dans le noir', icone: 'reglages', mots: 'lampe torche nuit noir', experience: 'lampe' },
+  { type: 'Expérience', titre: 'Neige', sous: 'Faire neiger sur le bureau', icone: 'reglages', mots: 'neige noël hiver flocons', experience: 'neige' },
+  { type: 'Expérience', titre: "Économiseur d'écran", sous: 'Le logo qui rebondit', icone: 'reglages', mots: 'économiseur veille écran logo', experience: 'veille' },
 ];
 ---
 
@@ -133,6 +142,7 @@ const recherchables = [
       </button>
       <div id="menu-gabriel" popover class="menu-deroulant">
         <button type="button" data-ouvrir="mac">À propos de ce Mac</button>
+        <button type="button" data-experience="mission">Mission Control<small>F3</small></button>
         <hr />
         <button type="button" data-ouvrir="bienvenue">Bienvenue</button>
         <a href={portfolio}>Ouvrir le portfolio</a>
@@ -143,6 +153,10 @@ const recherchables = [
         <button type="button" data-aligner>Aligner les icônes</button>
         <button type="button" data-plein-ecran>Passer en plein écran</button>
         <a href={base} data-tout-fermer>Ranger le bureau</a>
+        <hr />
+        <button type="button" data-experience="veille">Suspendre</button>
+        <button type="button" data-experience="redemarrer">Redémarrer…</button>
+        <button type="button" data-experience="eteindre">Éteindre…</button>
       </div>
       <strong class="menus__app">Gabriel Roger</strong>
       <nav class="menus__nav" aria-label="Navigation principale">
@@ -567,6 +581,11 @@ const recherchables = [
         <span class="dock__nom" aria-hidden="true">Terminal</span>
         <span class="dock__point" aria-hidden="true"></span>
       </button>
+      <button type="button" data-ouvrir="paint" class="dock__app" aria-label="GabPaint" hidden>
+        <Icone type="paint" />
+        <span class="dock__nom" aria-hidden="true">GabPaint</span>
+        <span class="dock__point" aria-hidden="true"></span>
+      </button>
       <button type="button" data-ouvrir="f1" class="dock__app" aria-label="Grand Prix" hidden>
         <Icone type="f1" />
         <span class="dock__nom" aria-hidden="true">Grand Prix</span>
@@ -589,6 +608,7 @@ const recherchables = [
     <script>
       import { navigate } from 'astro:transitions/client';
       import { installerExtras, etendreTerminal } from './extras';
+      import { ACTIONS } from './experiences';
 
       // Ce script ne s'exécute qu'une fois : les écouteurs sont posés sur `document`,
       // et « astro:page-load » se déclenche à chaque changement de page.
@@ -1364,6 +1384,7 @@ const recherchables = [
         ouvrir?: string;
         externe?: string;
         copier?: string;
+        experience?: string;
       };
       const elements: Element_[] = JSON.parse(document.getElementById('donnees-recherche')?.textContent ?? '[]');
       const spotlight = () => document.querySelector<HTMLElement>('.spotlight')!;
@@ -1454,6 +1475,7 @@ const recherchables = [
         fermerSpotlight();
         if (el.lien) navigate(el.lien);
         else if (el.ouvrir) ouvrir(el.ouvrir);
+        else if (el.experience) ACTIONS[el.experience]?.();
         else if (el.externe) window.open(el.externe, '_blank', 'noopener');
         else if (el.copier) {
           try {
@@ -1990,7 +2012,7 @@ const recherchables = [
         });
       }
 
-      installerExtras({ ouvrir, fermer, mobile });
+      installerExtras({ ouvrir, fermer, devant, mobile });
 
       // ---------- À chaque page ----------
       document.addEventListener('astro:page-load', () => {

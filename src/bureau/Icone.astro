@@ -1,7 +1,7 @@
 ---
 // Icônes du bureau et du dock, dessinées en SVG.
 interface Props {
-  type: 'dossier' | 'texte' | 'pdf' | 'terminal' | 'mail' | 'finder' | 'photos' | 'f1' | 'corbeille' | 'reglages';
+  type: 'dossier' | 'texte' | 'pdf' | 'terminal' | 'mail' | 'finder' | 'photos' | 'f1' | 'corbeille' | 'reglages' | 'paint';
   couleur?: string;
 }
 const { type, couleur = '#6B3BFF' } = Astro.props;
@@ -133,6 +133,17 @@ const uid = `ic-${Math.random().toString(36).slice(2, 8)}`;
       </g>
       <circle cx="32" cy="32" r="11" fill="#5a5666" />
       <circle cx="32" cy="32" r="5" fill="#d9d6e0" />
+    </svg>
+  )
+}
+{
+  type === 'paint' && (
+    <svg viewBox="0 0 64 64" aria-hidden="true" class="icone">
+      <rect x="2" y="2" width="60" height="60" rx="14" fill="#fff" />
+      <path d="M12 40c6-14 22-24 34-20 7 2 8 10 2 13-4 2-9-1-11 3-2 5 5 8 1 12-6 6-30 6-26-8z" fill="#f2ecff" stroke="#d9ccff" stroke-width="1.5" />
+      <circle cx="22" cy="36" r="3.5" fill="#6B3BFF" /><circle cx="27" cy="28" r="3.5" fill="#ff6fae" /><circle cx="36" cy="24" r="3.5" fill="#ffd23f" /><circle cx="22" cy="45" r="3.5" fill="#3fd0ff" />
+      <path d="M52 8 34 34" stroke="#8a5a2b" stroke-width="4" stroke-linecap="round" />
+      <path d="M34 34c-3 1-5 4-4 7 3 0 6-2 6-5z" fill="#6B3BFF" />
     </svg>
   )
 }
