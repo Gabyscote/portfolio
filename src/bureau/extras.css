@@ -270,10 +270,35 @@
   -webkit-user-select: none;
   touch-action: none;
 }
-.gp canvas {
+.gp__toile {
   position: absolute;
   inset: 0;
   display: block;
+  width: 100%;
+  height: 100%;
+}
+.gp__carte {
+  position: absolute;
+  right: 0.6rem;
+  bottom: 3rem;
+  width: 11rem;
+  height: 6.6rem;
+  border-radius: 10px;
+  background: rgb(14 12 20 / 0.6);
+  backdrop-filter: blur(6px);
+  pointer-events: none;
+}
+.gp__chargement {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #16141c;
+  color: #c9c3d8;
+  font-size: 14px;
+}
+.gp__chargement[hidden] {
+  display: none;
 }
 .gp__hud {
   position: absolute;
@@ -408,6 +433,12 @@
   .gp__boutons {
     top: 5.2rem;
     bottom: auto;
+  }
+  .gp__carte {
+    top: 7.6rem;
+    bottom: auto;
+    width: 8rem;
+    height: 4.8rem;
   }
   .gp__tactile {
     position: absolute;

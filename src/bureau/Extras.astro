@@ -19,7 +19,9 @@ const corbeille = [
 <!-- Grand Prix -->
 <Fenetre id="f1" titre="Grand Prix de Rouen" position="left:16%;top:calc(2rem + 7%);width:min(60rem, 80vw);height:min(38rem, 78vh)" classe="fenetre--f1">
   <div class="gp" data-gp>
-    <canvas aria-label="Circuit vu du dessus"></canvas>
+    <canvas class="gp__toile" aria-label="Circuit en 3D"></canvas>
+    <canvas class="gp__carte" aria-hidden="true"></canvas>
+    <p class="gp__chargement" data-gp-chargement hidden>Préparation du circuit…</p>
     <div class="gp__hud" aria-live="off">
       <div class="gp__bloc">
         <span>Tour <b data-gp-tour>1</b></span>
@@ -36,8 +38,9 @@ const corbeille = [
       <i></i><i></i><i></i><i></i><i></i>
     </div>
     <p class="gp__message" data-gp-message role="status"></p>
-    <p class="gp__aide">← → tourner · ↑ accélérer · ↓ freiner · Espace : départ · R : recommencer</p>
+    <p class="gp__aide">← → tourner · ↑ accélérer · ↓ freiner · Espace : départ · C : caméra · R : recommencer</p>
     <div class="gp__boutons">
+      <button type="button" class="gp__btn" data-gp-vue>Caméra</button>
       <button type="button" class="gp__btn" data-gp-lancer>Départ</button>
       <button type="button" class="gp__btn" data-gp-recommencer>Recommencer</button>
     </div>
