@@ -1,7 +1,7 @@
 ---
 // Icônes du bureau et du dock, dessinées en SVG.
 interface Props {
-  type: 'dossier' | 'texte' | 'pdf' | 'terminal' | 'mail' | 'finder' | 'photos';
+  type: 'dossier' | 'texte' | 'pdf' | 'terminal' | 'mail' | 'finder' | 'photos' | 'f1' | 'corbeille' | 'reglages';
   couleur?: string;
 }
 const { type, couleur = '#6B3BFF' } = Astro.props;
@@ -88,6 +88,51 @@ const uid = `ic-${Math.random().toString(36).slice(2, 8)}`;
         <ellipse rx="7" ry="14" cy="-10" fill="#E8530A" opacity="0.8" transform="rotate(216)" />
         <ellipse rx="7" ry="14" cy="-10" fill="#0B3358" opacity="0.8" transform="rotate(288)" />
       </g>
+    </svg>
+  )
+}
+{
+  type === 'f1' && (
+    <svg viewBox="0 0 64 64" aria-hidden="true" class="icone">
+      <rect x="2" y="2" width="60" height="60" rx="14" fill="#1b1726" />
+      <path d="M14 46c-6-10 2-26 16-26 9 0 12 8 20 6" fill="none" stroke="#3b3a42" stroke-width="9" stroke-linecap="round" />
+      <path d="M14 46c-6-10 2-26 16-26 9 0 12 8 20 6" fill="none" stroke="#f4f1ea" stroke-width="1.5" stroke-dasharray="3 3" stroke-linecap="round" />
+      <g transform="translate(36 44) rotate(-12)">
+        <rect x="-12" y="-6" width="3" height="12" fill="#6B3BFF" />
+        <rect x="10" y="-6.5" width="2.6" height="13" fill="#6B3BFF" />
+        <path d="M-10-3 3-3.8 12-1v2L3 3.8-10 3z" fill="#6B3BFF" />
+        <rect x="-5" y="-5" width="8" height="10" fill="#6B3BFF" />
+        <circle cx="-1.5" r="2" fill="#ffd23f" />
+        <rect x="-9.5" y="-9" width="5" height="3" fill="#111" /><rect x="-9.5" y="6" width="5" height="3" fill="#111" />
+        <rect x="5" y="-8.5" width="5" height="3" fill="#111" /><rect x="5" y="5.5" width="5" height="3" fill="#111" />
+      </g>
+      <g transform="translate(40 12)">
+        <rect width="4" height="4" fill="#fff" /><rect x="4" y="4" width="4" height="4" fill="#fff" /><rect x="8" width="4" height="4" fill="#fff" /><rect x="12" y="4" width="4" height="4" fill="#fff" />
+      </g>
+    </svg>
+  )
+}
+{
+  type === 'corbeille' && (
+    <svg viewBox="0 0 64 64" aria-hidden="true" class="icone">
+      <path d="M14 18h36l-3.2 38a4 4 0 0 1-4 3.6H21.2a4 4 0 0 1-4-3.6z" fill="#e9e6f0" stroke="#b9b3c9" stroke-width="1.5" />
+      <g stroke="#b9b3c9" stroke-width="1.6"><path d="M24 24l1.2 30M32 24v30M40 24l-1.2 30" /></g>
+      <rect x="11" y="12" width="42" height="7" rx="3.5" fill="#d9d4e4" stroke="#b9b3c9" stroke-width="1.5" />
+      <path d="M22 13c2-6 6-8 9-6l2 6" fill="#fff" stroke="#c9c3d6" stroke-width="1.2" />
+      <rect x="30" y="4" width="12" height="10" rx="1.5" fill="#fff" stroke="#c9c3d6" stroke-width="1.2" transform="rotate(14 36 9)" />
+    </svg>
+  )
+}
+{
+  type === 'reglages' && (
+    <svg viewBox="0 0 64 64" aria-hidden="true" class="icone">
+      <rect x="2" y="2" width="60" height="60" rx="14" fill="#8e8a99" />
+      <g transform="translate(32 32)" fill="#d9d6e0">
+        <circle r="17" />
+        {[0, 30, 60, 90, 120, 150].map((r) => <rect x="-3" y="-21" width="6" height="42" rx="1.5" transform={`rotate(${r})`} />)}
+      </g>
+      <circle cx="32" cy="32" r="11" fill="#5a5666" />
+      <circle cx="32" cy="32" r="5" fill="#d9d6e0" />
     </svg>
   )
 }

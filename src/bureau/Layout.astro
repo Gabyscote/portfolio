@@ -9,11 +9,13 @@ import { Image, getImage } from 'astro:assets';
 import '@fontsource-variable/jetbrains-mono/wght.css';
 import '@fontsource-variable/inter';
 import './bureau.css';
+import './extras.css';
 import Icone from './Icone.astro';
 import Fenetre from './Fenetre.astro';
 import Logo from './Logo.astro';
 import IconeProjet from './IconeProjet.astro';
 import Miniature from './Miniature.astro';
+import Extras from './Extras.astro';
 import apercuCv from '../assets/bureau/apercu-cv-v5.png';
 import apercuLisezMoi from '../assets/bureau/apercu-lisez-moi.png';
 import apercuAPropos from '../assets/bureau/apercu-a-propos.png';
@@ -83,6 +85,10 @@ const recherchables = [
   { type: 'App', titre: 'Finder', sous: 'Les projets par catégorie', icone: 'finder', mots: 'finder fichiers dossiers catégories parcourir', ouvrir: 'finder' },
   { type: 'App', titre: 'Terminal', sous: 'Pour les curieux', icone: 'terminal', mots: 'terminal console commande zsh', ouvrir: 'terminal' },
   { type: 'App', titre: 'Bienvenue', sous: 'Lisez-moi', icone: 'texte', mots: 'bienvenue lisez-moi présentation', ouvrir: 'bienvenue' },
+  { type: 'App', titre: 'Grand Prix', sous: 'Un tour de piste ?', icone: 'f1', mots: 'f1 formule 1 course jeu voiture circuit grand prix', ouvrir: 'f1' },
+  { type: 'Réglage', titre: "Fond d'écran", sous: 'Changer le fond du bureau', icone: 'reglages', mots: 'fond écran wallpaper réglages thème couleur', ouvrir: 'fond' },
+  { type: 'App', titre: 'Corbeille', sous: 'Ce qui n’a pas été retenu', icone: 'corbeille', mots: 'corbeille poubelle supprimés', ouvrir: 'corbeille' },
+  { type: 'App', titre: 'À propos de ce Mac', sous: 'MacGab Pro', icone: 'mac', mots: 'mac à propos ordinateur système', ouvrir: 'mac' },
 ];
 ---
 
@@ -111,7 +117,14 @@ const recherchables = [
   <body>
     <a class="evitement" href="#scene">Aller au contenu</a>
 
-    <div class="fond" transition:persist="fond" aria-hidden="true"></div>
+    <div class="fond peint" transition:persist="fond" aria-hidden="true"></div>
+    <script is:inline>
+      // Le fond d'écran choisi, posé avant le premier affichage
+      try {
+        var f = localStorage.getItem('fond-ecran');
+        if (f && f !== 'mac') document.querySelector('.fond').dataset.fond = f;
+      } catch (e) {}
+    </script>
 
     <!-- ===== Barre des menus ===== -->
     <header class="menus" transition:persist="menus">
@@ -119,12 +132,16 @@ const recherchables = [
         <Logo taille="1.55rem" variante="nu" />
       </button>
       <div id="menu-gabriel" popover class="menu-deroulant">
+        <button type="button" data-ouvrir="mac">À propos de ce Mac</button>
+        <hr />
         <button type="button" data-ouvrir="bienvenue">Bienvenue</button>
         <a href={portfolio}>Ouvrir le portfolio</a>
         <a href={aPropos}>À propos de Gabriel</a>
         <a href={site.cv} target="_blank" rel="noopener">Ouvrir le CV</a>
         <hr />
+        <button type="button" data-ouvrir="fond">Fond d'écran…</button>
         <button type="button" data-aligner>Aligner les icônes</button>
+        <button type="button" data-plein-ecran>Passer en plein écran</button>
         <a href={base} data-tout-fermer>Ranger le bureau</a>
       </div>
       <strong class="menus__app">Gabriel Roger</strong>
@@ -151,6 +168,10 @@ const recherchables = [
       </nav>
       <span class="menus__droite">
         <button type="button" class="menus__statut" data-notif><span class="led" aria-hidden="true"></span>Disponible en alternance</button>
+        <button type="button" class="menus__plein" data-plein-ecran aria-label="Plein écran (⌃⌘F)" title="Plein écran (⌃⌘F)">
+          <svg viewBox="0 0 16 16" aria-hidden="true" class="plein-ouvrir"><path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10"></path></svg>
+          <svg viewBox="0 0 16 16" aria-hidden="true" class="plein-fermer"><path d="M6 2.5V6H2.5M13.5 6H10V2.5M10 13.5V10h3.5M2.5 10H6v3.5"></path></svg>
+        </button>
         <button type="button" class="menus__loupe" data-spotlight aria-label="Rechercher (⌘K)">
           <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="6.8" cy="6.8" r="4.8"></circle><path d="m10.4 10.4 3.8 3.8"></path></svg>
         </button>
@@ -318,7 +339,7 @@ const recherchables = [
             <button type="button" class="btn" data-ouvrir="contact">Me contacter</button>
             <a class="btn" href={site.cv} target="_blank" rel="noopener">Mon CV</a>
           </div>
-          <p class="bienvenue__aide">Les fenêtres se déplacent, s'agrandissent et se réduisent dans le dock, comme sur un Mac.</p>
+          <p class="bienvenue__aide">Les fenêtres se déplacent, s'agrandissent et se réduisent dans le dock, comme sur un Mac. Pour l'effet complet, passez en plein écran avec le bouton en haut à droite, et n'hésitez pas à fouiller : le bureau cache quelques surprises.</p>
         </div>
       </Fenetre>
 
@@ -512,6 +533,8 @@ const recherchables = [
 
       <!-- Barre d'accueil de l'iPhone : touchée ou glissée vers le haut, elle ferme l'app -->
       <button type="button" class="barre-accueil" data-accueil aria-label="Revenir à l'écran d'accueil"><span></span></button>
+
+      <Extras />
     </div>
 
     <!-- ===== Ce qui change selon la page : l'app Portfolio ===== -->
@@ -544,6 +567,11 @@ const recherchables = [
         <span class="dock__nom" aria-hidden="true">Terminal</span>
         <span class="dock__point" aria-hidden="true"></span>
       </button>
+      <button type="button" data-ouvrir="f1" class="dock__app" aria-label="Grand Prix" hidden>
+        <Icone type="f1" />
+        <span class="dock__nom" aria-hidden="true">Grand Prix</span>
+        <span class="dock__point" aria-hidden="true"></span>
+      </button>
       <span class="dock__separateur" aria-hidden="true"></span>
       <span class="dock__reduites"></span>
       <a href={site.cv} target="_blank" rel="noopener" class="dock__app dock__app--cv" aria-label="CV en PDF">
@@ -551,10 +579,16 @@ const recherchables = [
         <span class="dock__nom" aria-hidden="true">CV.pdf</span>
         <span class="dock__point" aria-hidden="true"></span>
       </a>
+      <button type="button" data-ouvrir="corbeille" class="dock__app dock__app--corbeille" aria-label="Corbeille">
+        <Icone type="corbeille" />
+        <span class="dock__nom" aria-hidden="true">Corbeille</span>
+        <span class="dock__point" aria-hidden="true"></span>
+      </button>
     </nav>
 
     <script>
       import { navigate } from 'astro:transitions/client';
+      import { installerExtras, etendreTerminal } from './extras';
 
       // Ce script ne s'exécute qu'une fois : les écouteurs sont posés sur `document`,
       // et « astro:page-load » se déclenche à chaque changement de page.
@@ -1206,6 +1240,7 @@ const recherchables = [
             ecrire('  contact          ouvre la fenêtre de contact');
             ecrire('  cv               ouvre mon CV');
             ecrire('  effacer          vide le terminal');
+            ecrire('… et quelques commandes cachées. Tapez « secrets » pour suivre vos trouvailles.', 'discret');
           },
           qui: () => {
             ecrire('Gabriel Roger, étudiant designer numérique à NFS Rouen.');
@@ -1239,9 +1274,14 @@ const recherchables = [
         commandes.open = commandes.ouvrir;
         commandes.help = commandes.aide;
         commandes.clear = commandes.effacer;
+        etendreTerminal(commandes, ecrire, { sortie, term, api: () => ({ ouvrir, fermer, mobile }) });
 
+        const historique: string[] = [];
+        let rang = 0;
         const executer = (saisie: string) => {
           ecrire(`gabriel@portfolio ~ % ${saisie}`, 'saisie');
+          if (saisie.trim()) historique.push(saisie.trim());
+          rang = historique.length;
           const [nom, ...reste] = saisie.trim().split(/\s+/);
           if (!nom) return;
           const cmd = commandes[nom.toLowerCase()];
@@ -1253,6 +1293,22 @@ const recherchables = [
           e.preventDefault();
           executer(champ.value);
           champ.value = '';
+        });
+        // Flèches : l'historique ; Tab : compléter la commande
+        champ.addEventListener('keydown', (e) => {
+          if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+            e.preventDefault();
+            e.stopPropagation();
+            rang = Math.max(0, Math.min(historique.length, rang + (e.key === 'ArrowUp' ? -1 : 1)));
+            champ.value = historique[rang] ?? '';
+          } else if (e.key === 'Tab') {
+            e.preventDefault();
+            const debut = champ.value.trim().toLowerCase();
+            if (!debut || debut.includes(' ')) return;
+            const possibles = Object.keys(commandes).filter((c) => c.startsWith(debut));
+            if (possibles.length === 1) champ.value = `${possibles[0]} `;
+            else if (possibles.length > 1) ecrire(possibles.join('  '), 'discret');
+          }
         });
         term.addEventListener('click', () => champ.focus());
         ecrire(`Dernière connexion : ${new Date().toLocaleString('fr-FR')}`, 'discret');
@@ -1933,6 +1989,8 @@ const recherchables = [
           appliquer(null);
         });
       }
+
+      installerExtras({ ouvrir, fermer, mobile });
 
       // ---------- À chaque page ----------
       document.addEventListener('astro:page-load', () => {

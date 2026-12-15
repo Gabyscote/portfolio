@@ -1,0 +1,632 @@
+/* =========================================================
+   Les à-côtés du bureau : fonds d'écran, plein écran, clic droit,
+   easter eggs, Grand Prix, À propos de ce Mac, corbeille.
+   ========================================================= */
+
+/* ---------- Fonds d'écran ---------- */
+.peint[data-fond='mac'] {
+  background: #14051f url('./fond-ecran-1280.webp') center / cover no-repeat;
+}
+.peint[data-fond='violet'] {
+  background:
+    radial-gradient(90% 70% at 18% 12%, #c56cff 0, transparent 60%),
+    radial-gradient(80% 70% at 92% 88%, #ff6fae 0, transparent 55%),
+    linear-gradient(160deg, #2b0a5c, #6b3bff 55%, #1a0638);
+}
+.peint[data-fond='nuit'] {
+  background:
+    radial-gradient(1.2px 1.2px at 12% 18%, #fff 50%, transparent 52%),
+    radial-gradient(1px 1px at 33% 72%, #fff 50%, transparent 52%),
+    radial-gradient(1.4px 1.4px at 58% 28%, #fff 50%, transparent 52%),
+    radial-gradient(1px 1px at 76% 62%, #fff 50%, transparent 52%),
+    radial-gradient(1.3px 1.3px at 88% 14%, #fff 50%, transparent 52%),
+    radial-gradient(1px 1px at 46% 46%, #d8ccff 50%, transparent 52%),
+    radial-gradient(1px 1px at 22% 88%, #d8ccff 50%, transparent 52%),
+    radial-gradient(70% 50% at 70% 110%, rgb(107 59 255 / 0.55), transparent 70%),
+    linear-gradient(180deg, #05030f, #120a2e 60%, #1d1150);
+  background-size: 220px 180px, 260px 200px, 300px 240px, 240px 260px, 280px 220px, 200px 200px, 320px 260px, 100% 100%, 100% 100%;
+}
+.peint[data-fond='aurore'] {
+  background:
+    radial-gradient(60% 40% at 30% 35%, rgb(52 230 170 / 0.55), transparent 70%),
+    radial-gradient(50% 35% at 70% 25%, rgb(140 90 255 / 0.5), transparent 70%),
+    linear-gradient(180deg, #03101c, #062a3a 55%, #0b4a4a);
+}
+.peint[data-fond='coucher'] {
+  background:
+    radial-gradient(45% 35% at 50% 78%, #ffd37a 0, transparent 70%),
+    linear-gradient(180deg, #1d1147 0%, #6a2a8c 38%, #e2557a 68%, #ffab6b 100%);
+}
+.peint[data-fond='graphite'] {
+  background: radial-gradient(120% 90% at 50% 30%, #44434d, #17161c 75%);
+}
+.peint[data-fond='damier'] {
+  background:
+    radial-gradient(70% 60% at 50% 45%, rgb(107 59 255 / 0.45), transparent 75%),
+    repeating-conic-gradient(#16151b 0 25%, #222129 0 50%) 0 0 / 72px 72px;
+}
+
+.dock__app[hidden] {
+  display: none;
+}
+
+/* ---------- Plein écran ---------- */
+.menus__plein {
+  display: inline-grid;
+  place-items: center;
+  height: 1.5rem;
+  padding: 0 0.45rem;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  cursor: default;
+}
+.menus__plein:hover {
+  background: rgb(29 26 38 / 0.1);
+}
+.menus__plein svg {
+  width: 0.9rem;
+  height: 0.9rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.menus__plein .plein-fermer,
+.plein-ecran .menus__plein .plein-ouvrir {
+  display: none;
+}
+.plein-ecran .menus__plein .plein-fermer {
+  display: block;
+}
+.sans-plein-ecran [data-plein-ecran] {
+  display: none !important;
+}
+
+/* ---------- Menu du clic droit ---------- */
+.menu-contextuel {
+  position: fixed;
+  z-index: 7000;
+  min-width: 14rem;
+  padding: 0.3rem;
+  border-radius: 9px;
+  background: rgb(250 249 255 / 0.94);
+  backdrop-filter: blur(24px) saturate(1.6);
+  -webkit-backdrop-filter: blur(24px) saturate(1.6);
+  box-shadow:
+    0 0 0 0.5px rgb(0 0 0 / 0.2),
+    0 12px 30px -8px rgb(10 6 30 / 0.45);
+  color: var(--texte);
+  font-size: 13.5px;
+  animation: menu-entre 0.12s cubic-bezier(0.23, 1, 0.32, 1);
+  transform-origin: top left;
+}
+.menu-contextuel[hidden] {
+  display: none;
+}
+.menu-contextuel button {
+  display: flex;
+  width: 100%;
+  padding: 0.28rem 0.6rem;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  text-align: left;
+  cursor: default;
+}
+.menu-contextuel button:hover,
+.menu-contextuel button:focus-visible {
+  background: var(--violet);
+  color: #fff;
+  outline: none;
+}
+.menu-contextuel hr {
+  margin: 0.3rem 0.5rem;
+  border: 0;
+  border-top: 1px solid var(--trait);
+}
+@keyframes menu-entre {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+/* ---------- Bannière « Easter egg trouvé » ---------- */
+.trouvaille {
+  position: fixed;
+  z-index: 6700;
+  top: calc(var(--haut) + 0.6rem);
+  right: 0.75rem;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.75rem;
+  width: min(21rem, calc(100vw - 1.5rem));
+  padding: 0.75rem 0.9rem;
+  border-radius: 16px;
+  background: rgb(246 244 252 / 0.95);
+  backdrop-filter: blur(30px) saturate(1.8);
+  -webkit-backdrop-filter: blur(30px) saturate(1.8);
+  box-shadow:
+    0 0 0 0.5px rgb(0 0 0 / 0.15),
+    0 14px 40px -10px rgb(0 0 0 / 0.5);
+  color: var(--texte);
+  font-size: 13.5px;
+  line-height: 1.4;
+  animation: notif-entre 0.45s var(--ease);
+}
+.notif:not([hidden]) ~ .trouvaille {
+  top: calc(var(--haut) + 9.6rem);
+}
+.trouvaille[hidden] {
+  display: none;
+}
+.trouvaille.est-sortie {
+  animation: notif-sort 0.28s ease-in forwards;
+}
+.trouvaille__icone {
+  display: grid;
+  place-items: center;
+  width: 2.3rem;
+  height: 2.3rem;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #6b3bff, #c56cff);
+  color: #fff;
+  font-size: 1.2rem;
+}
+.trouvaille__tete {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.trouvaille__tete span {
+  color: #77708a;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Curseur géant ---------- */
+.gros-curseur {
+  position: fixed;
+  z-index: 9999;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+.gros-curseur svg {
+  width: 72px;
+  height: 72px;
+  margin: -4px 0 0 -8px;
+  opacity: 0;
+  transform: scale(0.3);
+  transform-origin: 10% 5%;
+  transition:
+    opacity 0.2s,
+    transform 0.25s cubic-bezier(0.23, 1, 0.32, 1);
+  filter: drop-shadow(0 4px 8px rgb(0 0 0 / 0.35));
+}
+.gros-curseur.est-visible svg {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* ---------- Feux de départ (code Konami et Grand Prix) ---------- */
+.feux-konami,
+.gp__feux {
+  display: flex;
+  gap: 0.7rem;
+  padding: 0.8rem 1rem;
+  border-radius: 14px;
+  background: #121016;
+  box-shadow: 0 16px 40px -10px rgb(0 0 0 / 0.6);
+}
+.feux-konami {
+  position: fixed;
+  z-index: 8000;
+  top: 30%;
+  left: 50%;
+  transform: translateX(-50%) scale(1.4);
+}
+.feux-konami[hidden],
+.gp__feux[hidden] {
+  display: none;
+}
+.feux-konami i,
+.gp__feux i {
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 50%;
+  background: #3a1216;
+  transition: background-color 0.08s;
+}
+.feux-konami i.est-allume,
+.gp__feux i.est-allume {
+  background: #ff2b3a;
+  box-shadow: 0 0 18px 2px rgb(255 43 58 / 0.7);
+}
+
+/* ---------- Grand Prix ---------- */
+.fenetre--f1 {
+  background: #16141c;
+}
+.fenetre--f1 .fenetre__barre {
+  background: #221e2c;
+  border-color: rgb(255 255 255 / 0.08);
+}
+.fenetre--f1 .fenetre__titre {
+  color: #a7a1b8;
+}
+.fenetre--f1 .fenetre__corps {
+  overflow: hidden;
+}
+.gp {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+.gp canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+.gp__hud {
+  position: absolute;
+  inset: 0.6rem 0.6rem auto;
+  display: flex;
+  justify-content: space-between;
+  gap: 0.6rem;
+  pointer-events: none;
+}
+.gp__bloc {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.45rem 0.7rem;
+  border-radius: 10px;
+  background: rgb(14 12 20 / 0.78);
+  backdrop-filter: blur(8px);
+  font-size: 12px;
+  color: #c9c3d8;
+}
+.gp__bloc b {
+  color: #fff;
+  font-weight: 600;
+}
+.gp__bloc strong {
+  font-family: var(--mono);
+  font-size: 1.35rem;
+  line-height: 1.1;
+  color: #fff;
+}
+.gp__bloc--droite {
+  justify-items: end;
+}
+.gp__bloc--droite b {
+  font-family: var(--mono);
+}
+.gp__secteurs {
+  display: flex;
+  gap: 0.25rem;
+}
+.gp__secteurs i {
+  min-width: 3.3rem;
+  padding: 0.05rem 0.3rem;
+  border-radius: 4px;
+  background: rgb(255 255 255 / 0.1);
+  font-family: var(--mono);
+  font-style: normal;
+  font-size: 11px;
+  text-align: center;
+}
+.gp__secteurs [data-etat='violet'] {
+  background: #8a2be2;
+  color: #fff;
+}
+.gp__bloc > span [data-etat='violet'] {
+  color: #c48bff;
+}
+.gp__secteurs [data-etat='jaune'] {
+  background: #d9a400;
+  color: #1b1726;
+}
+.gp__bloc > span [data-etat='jaune'] {
+  color: #ffd23f;
+}
+.gp__bloc > span [data-etat='rouge'] {
+  color: #ff6b6b;
+  text-decoration: line-through;
+}
+.gp__feux {
+  position: absolute;
+  top: 26%;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.gp__message {
+  position: absolute;
+  top: 46%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  max-width: 90%;
+  padding: 0.55rem 1rem;
+  border-radius: 999px;
+  background: rgb(14 12 20 / 0.82);
+  font-weight: 600;
+  font-size: 14px;
+  text-align: center;
+  pointer-events: none;
+}
+.gp__message[hidden] {
+  display: none;
+}
+.gp__aide {
+  position: absolute;
+  left: 0.7rem;
+  bottom: 0.6rem;
+  padding: 0.25rem 0.55rem;
+  border-radius: 6px;
+  background: rgb(14 12 20 / 0.7);
+  color: #c9c3d8;
+  font-size: 11.5px;
+  pointer-events: none;
+}
+.gp__boutons {
+  position: absolute;
+  right: 0.7rem;
+  bottom: 0.6rem;
+  display: flex;
+  gap: 0.4rem;
+}
+.gp__btn {
+  padding: 0.3rem 0.7rem;
+  border: 0;
+  border-radius: 7px;
+  background: rgb(255 255 255 / 0.14);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: default;
+}
+.gp__btn:hover {
+  background: rgb(255 255 255 / 0.24);
+}
+.gp__btn:active {
+  transform: scale(0.96);
+}
+.gp__tactile {
+  display: none;
+}
+@media (pointer: coarse) {
+  .gp__aide {
+    display: none;
+  }
+  .gp__boutons {
+    top: 5.2rem;
+    bottom: auto;
+  }
+  .gp__tactile {
+    position: absolute;
+    inset: auto 0.8rem calc(0.8rem + env(safe-area-inset-bottom)) 0.8rem;
+    display: flex;
+    justify-content: space-between;
+  }
+  .gp__tactile div {
+    display: flex;
+    gap: 0.6rem;
+  }
+  .gp__tactile button {
+    width: 4.2rem;
+    height: 4.2rem;
+    border: 0;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.18);
+    backdrop-filter: blur(6px);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 700;
+    touch-action: none;
+  }
+  .gp__tactile .gp__gaz {
+    background: rgb(107 59 255 / 0.75);
+  }
+  .gp__tactile button.est-appuye {
+    transform: scale(0.94);
+    background: rgb(255 255 255 / 0.32);
+  }
+}
+
+/* ---------- Réglages du fond d'écran ---------- */
+.reglages {
+  padding: 1rem 1.1rem 1.2rem;
+  font-size: 13.5px;
+}
+.reglages__intro {
+  margin-bottom: 0.9rem;
+  color: #5f5874;
+}
+.reglages__fonds {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  gap: 0.9rem 0.7rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fond-choix {
+  position: relative;
+  display: grid;
+  gap: 0.35rem;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: center;
+  cursor: default;
+}
+.fond-choix__apercu {
+  display: block;
+  aspect-ratio: 16 / 10;
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.08);
+  transition: box-shadow 0.15s;
+}
+.fond-choix[aria-pressed='true'] .fond-choix__apercu {
+  box-shadow:
+    0 0 0 2px #fff,
+    0 0 0 4.5px var(--violet);
+}
+.fond-choix__nom {
+  font-size: 12.5px;
+}
+.fond-choix__verrou {
+  display: none;
+}
+.fond-choix.est-verrouille .fond-choix__apercu {
+  filter: grayscale(1) brightness(0.55);
+}
+.fond-choix.est-verrouille .fond-choix__verrou {
+  position: absolute;
+  top: 30%;
+  left: 50%;
+  display: block;
+  transform: translate(-50%, -50%);
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.6);
+  color: #fff;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.reglages__note {
+  margin-top: 0.9rem;
+  color: var(--violet);
+  font-weight: 600;
+}
+
+/* ---------- À propos de ce Mac ---------- */
+.a-propos-mac {
+  display: grid;
+  justify-items: center;
+  gap: 0.25rem;
+  padding: 1.4rem 1.4rem 1.1rem;
+  text-align: center;
+  font-size: 13px;
+}
+.a-propos-mac__ordi svg {
+  width: 9rem;
+  height: auto;
+  margin-bottom: 0.4rem;
+}
+.a-propos-mac h2 {
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.a-propos-mac__sous {
+  color: #77708a;
+  margin-bottom: 0.7rem;
+}
+.a-propos-mac dl {
+  display: grid;
+  gap: 0.25rem;
+  width: 100%;
+  margin: 0 0 0.9rem;
+}
+.a-propos-mac dl div {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 0.6rem;
+}
+.a-propos-mac dt {
+  text-align: right;
+  font-weight: 600;
+}
+.a-propos-mac dd {
+  margin: 0;
+  text-align: left;
+  color: #5f5874;
+}
+.a-propos-mac__legal {
+  margin-top: 0.8rem;
+  color: #9a94ad;
+  font-size: 11px;
+}
+
+/* ---------- Corbeille ---------- */
+.corbeille__barre {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 0.8rem;
+  border-bottom: 1px solid var(--trait);
+  font-size: 13px;
+  font-weight: 600;
+}
+.corbeille__fichiers {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
+  gap: 0.6rem;
+  margin: 0;
+  padding: 1rem;
+  list-style: none;
+}
+.corbeille .fichier {
+  width: 100%;
+  color: var(--texte);
+  word-break: break-word;
+  font-size: 11.5px;
+}
+.corbeille .fichier .icone {
+  width: 2.6rem;
+  height: 3.2rem;
+}
+.corbeille .fichier:hover,
+.corbeille .fichier:focus-visible {
+  background: rgb(107 59 255 / 0.12);
+  outline: none;
+}
+
+/* ---------- Terminal : couleurs et effets des easter eggs ---------- */
+.terminal .violet {
+  color: #c9a6ff;
+}
+.terminal .vert {
+  color: #7cff9b;
+}
+.matrix {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  transition: opacity 0.5s;
+}
+.matrix.est-sortie {
+  opacity: 0;
+}
+.fenetre.tremble {
+  animation: secousse 0.5s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+@keyframes secousse {
+  10%, 90% { translate: -2px 0; }
+  20%, 80% { translate: 4px 0; }
+  30%, 50%, 70% { translate: -8px 0; }
+  40%, 60% { translate: 8px 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fenetre.tremble {
+    animation: none;
+  }
+  .gros-curseur svg,
+  .menu-contextuel {
+    transition: none;
+    animation: none;
+  }
+}
