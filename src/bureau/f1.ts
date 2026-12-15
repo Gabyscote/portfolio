@@ -1,4 +1,4 @@
-// Grand Prix : un petit jeu de F1 en 3D (Three.js), caméra derrière la voiture.
+// Grand Prix : un petit jeu de F1 en 3D (Three.js), vu de dessus en diagonale, avec des adversaires.
 // La logique de course (piste, tours, secteurs, fantôme) est en 2D dans un repère
 // de 1000 × 600 ; la 3D ne fait que l'afficher. Three.js n'est chargé qu'à la première ouverture.
 
@@ -48,6 +48,38 @@ const NORMALE = PISTE.map((_, i) => {
   const a = PISTE[(i - 1 + N) % N], c = PISTE[(i + 1) % N];
   const tx = c.x - a.x, ty = c.y - a.y, l = Math.hypot(tx, ty) || 1;
   return { x: ty / l, y: -tx / l };
+});
+
+// Longueur cumulée le long du tracé, pour placer les adversaires à la distance voulue
+const LONG: number[] = [0];
+for (let i = 1; i <= N; i++) LONG.push(LONG[i - 1] + Math.hypot(PISTE[i % N].x - PISTE[i - 1].x, PISTE[i % N].y - PISTE[i - 1].y));
+const TOTAL = LONG[N];
+function indexA(dist: number) {
+  const s = ((dist % TOTAL) + TOTAL) % TOTAL;
+  let lo = 0, hi = N;
+  while (hi - lo > 1) {
+    const m = (lo + hi) >> 1;
+    if (LONG[m] <= s) lo = m;
+    else hi = m;
+  }
+  return lo + (s - LONG[lo]) / (LONG[lo + 1] - LONG[lo] || 1);
+}
+function pointA(dist: number, decal = 0) {
+  const f = indexA(dist), i = Math.floor(f) % N, j = (i + 1) % N, t = f - Math.floor(f);
+  const nx = NORMALE[i].x + (NORMALE[j].x - NORMALE[i].x) * t, ny = NORMALE[i].y + (NORMALE[j].y - NORMALE[i].y) * t;
+  const c = PISTE[(i + 4) % N], b = PISTE[i];
+  return {
+    x: b.x + (PISTE[j].x - b.x) * t + nx * decal,
+    y: b.y + (PISTE[j].y - b.y) * t + ny * decal,
+    a: Math.atan2(c.y - b.y, c.x - b.x),
+    i,
+  };
+}
+// Vitesse que peut tenir une voiture pilotée par l'ordinateur : on lève le pied avant les virages
+const CIBLE = PISTE.map((_, i) => {
+  let c = 0;
+  for (let k = 0; k < 16; k++) c = Math.max(c, Math.abs(COURBE[(i + k) % N]));
+  return 1 - Math.min(1, c / 0.42) * 0.52;
 });
 
 function plusProche(x: number, y: number) {
@@ -123,7 +155,7 @@ function ruban(T: Three, de: number, a: number, hauteur: number, materiau: impor
   return m;
 }
 
-function construireVoiture(T: Three, couleur: string, fantome = false) {
+function construireVoiture(T: Three, couleur: string, fantome = false, couleurCasque = '#ffd23f') {
   const groupe = new T.Group();
   const mat = (c: string, rough = 0.35, metal = 0.2) =>
     new T.MeshStandardMaterial({ color: c, roughness: rough, metalness: metal, transparent: fantome, opacity: fantome ? 0.35 : 1, depthWrite: !fantome });
@@ -153,7 +185,7 @@ function construireVoiture(T: Three, couleur: string, fantome = false) {
   boite(2.6, 3.6, 0.4, carbone, -10.5, 4, 4.6);
   boite(2.6, 3.6, 0.4, carbone, -10.5, 4, -4.6);
   // Halo et casque
-  const casque = new T.Mesh(new T.SphereGeometry(1.25, 14, 10), mat('#ffd23f', 0.3, 0.1));
+  const casque = new T.Mesh(new T.SphereGeometry(1.25, 14, 10), mat(couleurCasque, 0.3, 0.1));
   casque.position.set(1.2, 4.6, 0);
   groupe.add(casque);
   const halo = new T.Mesh(new T.TorusGeometry(2, 0.28, 6, 16, Math.PI), carbone);
@@ -173,6 +205,7 @@ function construireVoiture(T: Three, couleur: string, fantome = false) {
     groupe.add(w);
     roues.push(w);
   }
+  groupe.rotation.order = 'YXZ';
   return { groupe, roues };
 }
 
@@ -197,15 +230,15 @@ async function construireScene(T: Three, toile: HTMLCanvasElement) {
   }, false);
   scene.fog = new T.Fog('#d9b6dc', 420, 1500);
 
-  const camera = new T.PerspectiveCamera(55, 1, 1, 4000);
+  const camera = new T.PerspectiveCamera(38, 1, 1, 4000);
 
   scene.add(new T.HemisphereLight('#efe6ff', '#3c6b3a', 1.1));
   const soleil = new T.DirectionalLight('#fff1dc', 2.2);
   soleil.position.set(-300, 420, 260);
   soleil.castShadow = true;
-  soleil.shadow.mapSize.set(2048, 2048);
+  soleil.shadow.mapSize.set(3072, 3072);
   const ombre = soleil.shadow.camera as import('three').OrthographicCamera;
-  ombre.left = -120; ombre.right = 120; ombre.top = 120; ombre.bottom = -120; ombre.near = 10; ombre.far = 1400;
+  ombre.left = -190; ombre.right = 190; ombre.top = 190; ombre.bottom = -190; ombre.near = 10; ombre.far = 1400;
   soleil.shadow.bias = -0.0005;
   scene.add(soleil, soleil.target);
 
@@ -223,9 +256,87 @@ async function construireScene(T: Three, toile: HTMLCanvasElement) {
   herbe.repeat.set(30, 30);
   const sol = new T.Mesh(new T.PlaneGeometry(4000, 4000), new T.MeshStandardMaterial({ map: herbe, roughness: 1 }));
   sol.rotation.x = -Math.PI / 2;
-  sol.position.set(L / 2, 0, H / 2);
+  sol.position.set(L / 2, -0.4, H / 2);
   sol.receiveShadow = true;
   scene.add(sol);
+
+  // Vu d'en haut, le décor se lit comme une carte : un patchwork de champs, une rivière, des chemins
+  let graine = 7;
+  const hasard = () => ((graine = (graine * 16807) % 2147483647) / 2147483647);
+  const X0 = -400, Z0 = -380, LX = 1800, LZ = 1360, PX = 2048, PZ = Math.round((2048 * LZ) / LX);
+  const champs = texture(T, PX, PZ, (g) => {
+    const px = (x: number) => ((x - X0) / LX) * PX, pz = (z: number) => ((z - Z0) / LZ) * PZ;
+    g.fillStyle = '#4a9148';
+    g.fillRect(0, 0, PX, PZ);
+    const teintes = ['#4a9148', '#58a14c', '#7aa94a', '#c9b45a', '#d8c86a', '#8a6a46', '#3f8444', '#a3b24f', '#6aa856'];
+    for (let k = 0; k < 150; k++) {
+      const cx = X0 + hasard() * LX, cz = Z0 + hasard() * LZ;
+      const w = 70 + hasard() * 150, h = 50 + hasard() * 110, a = (hasard() - 0.5) * 0.5;
+      g.save();
+      g.translate(px(cx), pz(cz));
+      g.rotate(a);
+      g.fillStyle = teintes[Math.floor(hasard() * teintes.length)];
+      g.fillRect((-w / 2 / LX) * PX, (-h / 2 / LZ) * PZ, (w / LX) * PX, (h / LZ) * PZ);
+      // les sillons d'un champ labouré
+      g.strokeStyle = 'rgb(0 0 0 / 0.08)';
+      g.lineWidth = 1;
+      for (let l = 0; l < w; l += 5) {
+        g.beginPath();
+        g.moveTo(((-w / 2 + l) / LX) * PX, (-h / 2 / LZ) * PZ);
+        g.lineTo(((-w / 2 + l) / LX) * PX, (h / 2 / LZ) * PZ);
+        g.stroke();
+      }
+      g.strokeStyle = '#2f6b35';
+      g.lineWidth = 3;
+      g.strokeRect((-w / 2 / LX) * PX, (-h / 2 / LZ) * PZ, (w / LX) * PX, (h / LZ) * PZ);
+      g.restore();
+    }
+    // Une rivière qui sinue derrière le circuit
+    g.strokeStyle = '#4aa3d8';
+    g.lineWidth = 34;
+    g.lineCap = 'round';
+    g.beginPath();
+    g.moveTo(px(-400), pz(-60));
+    g.bezierCurveTo(px(-120), pz(-210), px(200), pz(20), px(380), pz(-170));
+    g.bezierCurveTo(px(600), pz(-330), px(900), pz(-120), px(1400), pz(-260));
+    g.stroke();
+    g.strokeStyle = '#8fd0f0';
+    g.lineWidth = 10;
+    g.stroke();
+    // Un étang dans l'enceinte du circuit
+    g.fillStyle = '#4aa3d8';
+    g.beginPath();
+    g.ellipse(px(400), pz(300), 70, 44, 0.4, 0, Math.PI * 2);
+    g.fill();
+    g.strokeStyle = '#d9c9a0';
+    g.lineWidth = 5;
+    g.stroke();
+    // Des chemins de terre
+    g.strokeStyle = '#c9b48a';
+    g.lineWidth = 7;
+    g.beginPath();
+    g.moveTo(px(-400), pz(620));
+    g.bezierCurveTo(px(100), pz(700), px(600), pz(640), px(1400), pz(720));
+    g.stroke();
+    g.beginPath();
+    g.moveTo(px(980), pz(-380));
+    g.bezierCurveTo(px(1040), pz(100), px(960), pz(400), px(1100), pz(900));
+    g.stroke();
+    // L'enceinte du circuit : une bande de pelouse soignée de chaque côté de la piste
+    g.strokeStyle = 'rgb(86 168 84 / 0.95)';
+    g.lineWidth = (150 / LX) * PX;
+    g.lineJoin = 'round';
+    g.beginPath();
+    PISTE.forEach((q, i) => (i ? g.lineTo(px(q.x), pz(q.y)) : g.moveTo(px(q.x), pz(q.y))));
+    g.closePath();
+    g.stroke();
+  }, false);
+  champs.anisotropy = 16;
+  const tapis = new T.Mesh(new T.PlaneGeometry(LX, LZ), new T.MeshStandardMaterial({ map: champs, roughness: 1 }));
+  tapis.rotation.x = -Math.PI / 2;
+  tapis.position.set(X0 + LX / 2, -0.2, Z0 + LZ / 2);
+  tapis.receiveShadow = true;
+  scene.add(tapis);
 
   // Dégagement, asphalte, lignes blanches, vibreurs
   scene.add(ruban(T, DEMI + 14, -DEMI - 14, 0.15, new T.MeshStandardMaterial({ color: '#b9a77c', roughness: 1 })));
@@ -324,40 +435,219 @@ async function construireScene(T: Three, toile: HTMLCanvasElement) {
   });
   foule.repeat.set(4, 1);
   const tribune = new T.Group();
-  for (let r = 0; r < 6; r++) {
+  for (let r = 0; r < 5; r++) {
     const marche = new T.Mesh(new T.BoxGeometry(380, 4, 6), [pilier, pilier, new T.MeshStandardMaterial({ map: foule, roughness: 1 }), pilier, new T.MeshStandardMaterial({ map: foule, roughness: 1 }), pilier]);
     marche.position.set(0, 2 + r * 4, -r * 6);
     marche.castShadow = marche.receiveShadow = true;
     tribune.add(marche);
   }
-  const toit = new T.Mesh(new T.BoxGeometry(390, 1.5, 44), new T.MeshStandardMaterial({ color: '#f2eefa', roughness: 0.5 }));
-  toit.position.set(0, 34, -15);
-  toit.castShadow = true;
-  tribune.add(toit);
-  tribune.position.set(430, 0, 590);
-  tribune.rotation.y = Math.PI;
+  tribune.position.set(560, 0, 22);
   scene.add(tribune);
 
-  // Des arbres, en dehors de la piste
-  const nbArbres = 240;
-  const feuillage = new T.InstancedMesh(new T.ConeGeometry(9, 26, 7), new T.MeshStandardMaterial({ color: '#2f6b35', roughness: 0.9 }), nbArbres);
-  const tronc = new T.InstancedMesh(new T.CylinderGeometry(1.2, 1.6, 8, 6), new T.MeshStandardMaterial({ color: '#5b4030', roughness: 1 }), nbArbres);
-  feuillage.castShadow = true;
+  // ---------- Décor ----------
   const m4 = new T.Matrix4(), q = new T.Quaternion(), v = new T.Vector3(), e = new T.Vector3();
-  let poses = 0, essais = 0;
-  while (poses < nbArbres && essais++ < 6000) {
-    const x = -250 + Math.random() * 1500, z = -250 + Math.random() * 1100;
-    if (plusProche(x, z).d < DEMI + 32) continue;
-    if (x > 220 && x < 660 && z > 560 && z < 660) continue; // la tribune
-    const k = 0.7 + Math.random() * 0.8;
-    m4.compose(v.set(x, 8 + 13 * k, z), q, e.set(k, k, k));
-    feuillage.setMatrixAt(poses, m4);
-    m4.compose(v.set(x, 4, z), q, e.set(k, 1, k));
-    tronc.setMatrixAt(poses, m4);
-    poses++;
+  const mate = (c: string, rough = 0.8, metal = 0) => new T.MeshStandardMaterial({ color: c, roughness: rough, metalness: metal });
+  const ombrer = <M extends import('three').Object3D>(o: M) => {
+    o.traverse((x) => { if ((x as import('three').Mesh).isMesh) { x.castShadow = true; x.receiveShadow = true; } });
+    return o;
+  };
+  const boite = (w: number, h: number, d: number, m: import('three').Material, x: number, y: number, z: number, parent: import('three').Object3D = scene) => {
+    const b = new T.Mesh(new T.BoxGeometry(w, h, d), m);
+    b.position.set(x, y, z);
+    b.castShadow = b.receiveShadow = true;
+    parent.add(b);
+    return b;
+  };
+  // Les zones à laisser libres pour les arbres et les maisons
+  const interdit = (x: number, z: number) =>
+    plusProche(x, z).d < DEMI + 36 ||
+    (x > 235 && x < 650 && z > 440 && z < 500) || // les stands
+    (x > 340 && x < 780 && z > -60 && z < 40) || // la tribune
+    ((x - 400) / 92) ** 2 + ((z - 300) / 62) ** 2 < 1 || // l'étang
+    Math.hypot(x - 478, z - 392) < 78 || // la cathédrale
+    Math.hypot(x - 300, z - 345) < 55; // la grande roue
+
+  // Les stands : un bâtiment long, avec un box coloré par écurie
+  const stands = new T.Group();
+  const couleursBox = ['#6b3bff', '#e8283b', '#ff9a1f', '#2fb7ff', '#27c28a', '#f2f2f2', '#ff6fae', '#ffd23f'];
+  boite(380, 14, 20, mate('#e9e5f3', 0.6), 0, 7, 0, stands);
+  boite(386, 1.6, 26, mate('#2a2633', 0.5, 0.3), 0, 14.8, 4, stands);
+  couleursBox.forEach((c, k) => {
+    boite(32, 10, 1, mate(c, 0.45), -165 + k * 47, 6.5, 10.6, stands);
+    boite(32, 1.6, 4, mate(c, 0.5), -165 + k * 47, 12.6, 12, stands);
+  });
+  stands.position.set(440, 0, 470);
+  scene.add(ombrer(stands));
+
+  // Panneaux publicitaires le long des lignes droites
+  const marques = ['FIGMA', 'ADOBE', 'CANVA', 'ASTRO', 'NFS ROUEN', 'ROUEN', 'GABRIEL ROGER', 'DESIGN'];
+  const couleursPanneau = ['#7a3cff', '#ff3b30', '#00c4cc', '#ff5a1f', '#6b3bff', '#2a2633', '#6b3bff', '#ff6fae'];
+  const panneaux = marques.map((nom, k) => new T.MeshStandardMaterial({
+    map: texture(T, 512, 96, (g) => {
+      g.fillStyle = couleursPanneau[k];
+      g.fillRect(0, 0, 512, 96);
+      g.fillStyle = '#fff';
+      g.font = '800 54px system-ui, sans-serif';
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      g.fillText(nom, 256, 52);
+    }, false),
+    roughness: 0.5,
+  }));
+  let nbPanneau = 0;
+  for (let d = 40; d < TOTAL - 40; d += 64) {
+    const i = Math.floor(indexA(d));
+    if (Math.abs(COURBE[i]) > 0.045 || Math.abs(COURBE[(i + 8) % N]) > 0.045) continue;
+    const cote = nbPanneau % 2 ? 1 : -1;
+    const pt = pointA(d, cote * (DEMI + 14));
+    const pan = new T.Mesh(new T.BoxGeometry(30, 5.5, 0.8), panneaux[nbPanneau % panneaux.length]);
+    pan.position.set(pt.x, 3.4, pt.y);
+    pan.rotation.y = -pt.a;
+    pan.castShadow = true;
+    scene.add(pan);
+    nbPanneau++;
   }
-  feuillage.count = tronc.count = poses;
-  scene.add(feuillage, tronc);
+
+  // La cathédrale de Rouen, en version miniature
+  const cath = new T.Group();
+  const pierre = mate('#d9cfc0', 0.9);
+  const ardoise = mate('#4b4a58', 0.7);
+  boite(34, 26, 96, pierre, 0, 13, 0, cath);
+  const toitNef = new T.Mesh(new T.CylinderGeometry(0.01, 21, 34, 3, 1), ardoise);
+  toitNef.rotation.set(Math.PI / 2, 0, Math.PI / 2);
+  toitNef.scale.set(0.45, 1, 1.0);
+  toitNef.position.set(0, 30, -4);
+  cath.add(toitNef);
+  boite(70, 20, 22, pierre, 0, 10, 0, cath); // le transept
+  for (const dx of [-14, 14]) {
+    boite(14, 52, 14, pierre, dx, 26, 50, cath); // les deux tours de la façade
+    const fleche = new T.Mesh(new T.ConeGeometry(9, 22, 4), ardoise);
+    fleche.rotation.y = Math.PI / 4;
+    fleche.position.set(dx, 63, 50);
+    cath.add(fleche);
+  }
+  const flecheCentrale = new T.Mesh(new T.ConeGeometry(8, 70, 6), mate('#6e7a86', 0.5, 0.5)); // la flèche en fonte
+  flecheCentrale.position.set(0, 66, 4);
+  cath.add(flecheCentrale);
+  boite(10, 16, 2, mate('#8a7bd8', 0.5), 0, 12, 49, cath); // la rosace, en violet
+  cath.position.set(478, 0, 392);
+  cath.rotation.y = 0.5;
+  scene.add(ombrer(cath));
+
+  // La grande roue
+  const roue = new T.Group();
+  const acier = mate('#f4f1ea', 0.5, 0.4);
+  const jante = new T.Mesh(new T.TorusGeometry(26, 0.9, 6, 36), acier);
+  jante.position.y = 32;
+  roue.add(jante);
+  const nacelles: import('three').Mesh[] = [];
+  for (let k = 0; k < 12; k++) {
+    const a = (k / 12) * Math.PI * 2;
+    const rayon = boite(0.6, 52, 0.6, acier, 0, 32, 0, roue);
+    rayon.rotation.z = a;
+    rayon.rotation.z = a;
+    const n = boite(5, 4, 5, mate(couleursBox[k % couleursBox.length], 0.5), Math.cos(a) * 26, 32 + Math.sin(a) * 26, 0, roue);
+    nacelles.push(n);
+  }
+  const grandeRoue = new T.Group();
+  grandeRoue.add(roue);
+  for (const s of [-1, 1]) {
+    const pied = boite(1.6, 34, 1.6, acier, 0, 17, s * 5, grandeRoue);
+    pied.rotation.x = s * 0.18;
+  }
+  grandeRoue.position.set(300, 0, 345);
+  grandeRoue.rotation.y = -0.35;
+  scene.add(ombrer(grandeRoue));
+
+  // Éoliennes au loin
+  const eoliennes: import('three').Group[] = [];
+  for (const [x, z] of [[1030, 120], [1100, 300], [1010, 470], [-110, 540], [-60, 130]]) {
+    const mat = new T.Group();
+    boite(2.4, 62, 2.4, mate('#f2f2f2', 0.5), 0, 31, 0, mat);
+    const rotor = new T.Group();
+    rotor.position.set(0, 62, 2.5);
+    for (let k = 0; k < 3; k++) {
+      const pale = boite(2, 30, 0.8, mate('#ffffff', 0.5), 0, 15, 0, rotor);
+      pale.parent!.remove(pale);
+      const bras = new T.Group();
+      bras.rotation.z = (k / 3) * Math.PI * 2;
+      bras.add(pale);
+      rotor.add(bras);
+    }
+    mat.add(rotor);
+    mat.position.set(x, 0, z);
+    mat.rotation.y = -0.6;
+    scene.add(ombrer(mat));
+    eoliennes.push(rotor);
+  }
+
+  // Quelques maisons, en pierre claire et toit d'ardoise ou de tuiles
+  const nbMaisons = 46;
+  const corpsMaison = new T.InstancedMesh(new T.BoxGeometry(14, 9, 18), new T.MeshStandardMaterial({ roughness: 0.9 }), nbMaisons);
+  const toitMaison = new T.InstancedMesh(new T.ConeGeometry(12, 7, 4), new T.MeshStandardMaterial({ roughness: 0.8 }), nbMaisons);
+  corpsMaison.castShadow = toitMaison.castShadow = true;
+  const murs = ['#e8dcc4', '#d9c8a6', '#efe6d4', '#cdbba0'], toits = ['#a4553a', '#4b4a58', '#8c4a3a', '#5b5a68'];
+  let nm = 0, essaisM = 0;
+  const coul = new T.Color();
+  while (nm < nbMaisons && essaisM++ < 9000) {
+    const centre = [[-150, 380], [1070, 560], [1060, -40], [380, -230], [760, 700], [-130, 640]][nm % 6];
+    const x = centre[0] + (Math.random() - 0.5) * 190, z = centre[1] + (Math.random() - 0.5) * 140;
+    if (interdit(x, z) || plusProche(x, z).d < 90) continue;
+    const r = Math.random() * Math.PI;
+    q.setFromEuler(new T.Euler(0, r, 0));
+    m4.compose(v.set(x, 4.5, z), q, e.set(1, 1, 1));
+    corpsMaison.setMatrixAt(nm, m4);
+    corpsMaison.setColorAt(nm, coul.set(murs[nm % murs.length]));
+    q.setFromEuler(new T.Euler(0, r + Math.PI / 4, 0));
+    m4.compose(v.set(x, 12.4, z), q, e.set(1, 1, 1.05));
+    toitMaison.setMatrixAt(nm, m4);
+    toitMaison.setColorAt(nm, coul.set(toits[nm % toits.length]));
+    nm++;
+  }
+  corpsMaison.count = toitMaison.count = nm;
+  scene.add(corpsMaison, toitMaison);
+
+  // Des arbres : des bosquets, et quelques-uns le long de la piste
+  const nbArbres = 520;
+  const conifere = new T.InstancedMesh(new T.ConeGeometry(9, 26, 7), new T.MeshStandardMaterial({ roughness: 0.9 }), nbArbres);
+  const feuillu = new T.InstancedMesh(new T.IcosahedronGeometry(9, 0), new T.MeshStandardMaterial({ roughness: 0.9, flatShading: true }), nbArbres);
+  const tronc = new T.InstancedMesh(new T.CylinderGeometry(1.2, 1.6, 8, 6), new T.MeshStandardMaterial({ color: '#5b4030', roughness: 1 }), nbArbres);
+  conifere.castShadow = feuillu.castShadow = true;
+  const verts = ['#2f6b35', '#3a7a3c', '#285f30', '#4b8a3e'];
+  const bosquets = Array.from({ length: 22 }, () => {
+    for (;;) {
+      const x = -330 + Math.random() * 1700, z = -300 + Math.random() * 1200;
+      if (plusProche(x, z).d > 120 && !interdit(x, z)) return [x, z] as const;
+    }
+  });
+  let nc = 0, nf = 0, nt = 0, essaisA = 0;
+  while (nt < nbArbres && essaisA++ < 20000) {
+    const [bx, bz] = bosquets[nt % bosquets.length];
+    const sale = nt % 5 === 0; // quelques arbres isolés, plus près de la piste
+    const x = sale ? -250 + Math.random() * 1500 : bx + (Math.random() + Math.random() + Math.random() - 1.5) * 90;
+    const z = sale ? -250 + Math.random() * 1100 : bz + (Math.random() + Math.random() + Math.random() - 1.5) * 90;
+    if (interdit(x, z) || (!sale && plusProche(x, z).d < 70)) continue;
+    const k = 0.7 + Math.random() * 0.9;
+    const rond = Math.random() > 0.5;
+    m4.compose(v.set(x, 4 * k, z), q.identity(), e.set(k, k, k));
+    tronc.setMatrixAt(nt, m4);
+    if (rond) {
+      m4.compose(v.set(x, 8 + 8 * k, z), q.identity(), e.set(k * 1.1, k * 1.2, k * 1.1));
+      feuillu.setMatrixAt(nf, m4);
+      feuillu.setColorAt(nf, coul.set(verts[(nt + 1) % verts.length]).offsetHSL((Math.random() - 0.5) * 0.04, 0, (Math.random() - 0.5) * 0.06));
+      nf++;
+    } else {
+      m4.compose(v.set(x, 8 + 13 * k, z), q.identity(), e.set(k, k, k));
+      conifere.setMatrixAt(nc, m4);
+      conifere.setColorAt(nc, coul.set(verts[nt % verts.length]));
+      nc++;
+    }
+    nt++;
+  }
+  conifere.count = nc;
+  feuillu.count = nf;
+  tronc.count = nt;
+  scene.add(conifere, feuillu, tronc);
 
   // Pneus empilés à l'extérieur des virages
   const pile = new T.InstancedMesh(new T.TorusGeometry(2.2, 1, 6, 12), new T.MeshStandardMaterial({ color: '#1b1a20', roughness: 0.9 }), 400);
@@ -374,7 +664,7 @@ async function construireScene(T: Three, toile: HTMLCanvasElement) {
   pile.count = np;
   scene.add(pile);
 
-  return { rendu, scene, camera, soleil, feux };
+  return { rendu, scene, camera, soleil, feux, eoliennes, grandeRoue: roue, nacelles };
 }
 
 // =========================================================
@@ -389,7 +679,7 @@ export function installerF1(fen: HTMLElement, rappels: { tour?: () => void; lanc
     tour: el('[data-gp-tour]'), temps: el('[data-gp-temps]'), meilleur: el('[data-gp-meilleur]'),
     dernier: el('[data-gp-dernier]'), secteurs: [...zone.querySelectorAll<HTMLElement>('[data-gp-secteur]')],
     message: el('[data-gp-message]'), feux: el('[data-gp-feux]'), vitesse: el('[data-gp-vitesse]'),
-    chargement: el('[data-gp-chargement]'),
+    chargement: el('[data-gp-chargement]'), position: el('[data-gp-position]'),
   };
 
   const touches = new Set<string>();
@@ -403,7 +693,23 @@ export function installerF1(fen: HTMLElement, rappels: { tour?: () => void; lanc
   let horsPiste = false, dernierIndex = 4;
   let enregistrement: Echantillon[] = [];
   let tEchantillon = 0;
-  let vue: 'poursuite' | 'haut' | 'cockpit' = 'poursuite';
+  let vue: 'diagonale' | 'poursuite' | 'haut' = 'diagonale';
+  let cumul = LONG[4]; // distance parcourue par le joueur le long du tracé, tours compris
+  const COULEURS_RIVAUX = ['#e8283b', '#ff9a1f', '#2fb7ff', '#27c28a', '#f2f2f2'];
+  const CASQUES = ['#ffffff', '#1b1a20', '#ffd23f', '#ff6fae', '#e8283b'];
+  type Rival = { s: number; v: number; vmax: number; decal: number; decalCible: number; phase: number; x: number; y: number; a: number };
+  let rivaux: Rival[] = [];
+  const creerRivaux = () => {
+    rivaux = COULEURS_RIVAUX.map((_, k) => {
+      const decalCible = [-17, -8.5, 0, 8.5, 17][(k * 2) % 5];
+      const grille = k % 2 ? -9 : 9;
+      const s = LONG[4] + 24 * (5 - k);
+      const p = pointA(s, grille);
+      return { s, v: 0, vmax: [268, 262, 255, 247, 240][k], decal: grille, decalCible, phase: k * 1.7, x: p.x, y: p.y, a: p.a };
+    });
+  };
+  creerRivaux();
+  let horloge = 0;
 
   // ---------- HUD ----------
   function afficherSecteurs(actuels: number[], ref: number[] | undefined) {
@@ -430,9 +736,13 @@ export function installerF1(fen: HTMLElement, rappels: { tour?: () => void; lanc
     secteurs = [];
     horsPiste = false;
     dernierIndex = 4;
+    cumul = LONG[4];
+    creerRivaux();
+    horloge = 0;
     enregistrement = [];
     tTour = 0;
     hud.tour.textContent = '1';
+    hud.position.textContent = `P${COULEURS_RIVAUX.length + 1}/${COULEURS_RIVAUX.length + 1}`;
     hud.temps.textContent = formater(0);
     hud.dernier.textContent = formater(null);
     hud.dernier.dataset.etat = '';
@@ -512,21 +822,36 @@ export function installerF1(fen: HTMLElement, rappels: { tour?: () => void; lanc
     const surPiste = d <= DEMI + 2;
     if (d > DEMI + 5) horsPiste = true;
 
+    // Une conduite d'arcade : de la relance, un freinage franc et une direction immédiate
     let v = voiture.v;
-    if (gaz) v += (v < 0 ? 520 : 230) * dt;
-    if (frein) v -= (v > 0 ? 520 : 120) * dt;
-    if (!gaz && !frein) v -= Math.sign(v) * Math.min(Math.abs(v), 70 * dt);
-    v -= v * (surPiste ? 0.22 : 0.9) * dt;
-    v = Math.max(-70, Math.min(340, v));
-    if (!surPiste && v > 105) v -= 380 * dt;
+    if (gaz) v += (v < 0 ? 760 : 330) * dt;
+    if (frein) v -= (v > 0 ? 980 : 260) * dt;
+    if (!gaz && !frein) v -= Math.sign(v) * Math.min(Math.abs(v), 240 * dt);
+    v -= v * (surPiste ? 0.14 : 0.75) * dt;
+    v = Math.max(-80, Math.min(335, v));
+    if (!surPiste && v > 120) v -= 520 * dt;
 
     const direction = (droite ? 1 : 0) - (gauche ? 1 : 0);
-    voiture.braquage += (direction - voiture.braquage) * Math.min(1, dt * 10);
-    const prise = Math.max(-1, Math.min(1, v / 80)) * (1 - 0.4 * Math.min(1, Math.abs(v) / 340));
-    voiture.a += voiture.braquage * 2.7 * prise * dt;
+    voiture.braquage += (direction - voiture.braquage) * Math.min(1, dt * 22);
+    // La voiture tourne d'autant plus vite qu'elle est lente, sans jamais se mettre en travers
+    const prise = Math.max(-1, Math.min(1, v / 55)) * (1.05 - 0.42 * Math.min(1, Math.abs(v) / 335));
+    voiture.a += voiture.braquage * 3.2 * prise * dt;
+    // Braquer à fond coûte un peu de vitesse : on freine avant le virage
+    v -= Math.abs(voiture.braquage) * Math.abs(v) * 0.16 * dt;
     voiture.v = v;
     voiture.x = Math.max(-200, Math.min(L + 200, voiture.x + Math.cos(voiture.a) * v * dt));
     voiture.y = Math.max(-200, Math.min(H + 200, voiture.y + Math.sin(voiture.a) * v * dt));
+
+    // Les adversaires : on ne passe pas à travers
+    for (const r of rivaux) {
+      const dx = voiture.x - r.x, dy = voiture.y - r.y, dist = Math.hypot(dx, dy);
+      if (dist > 0 && dist < 15) {
+        const k = (15 - dist) / dist;
+        voiture.x += dx * k * 0.7;
+        voiture.y += dy * k * 0.7;
+        voiture.v *= 1 - Math.min(0.5, dt * 9);
+      }
+    }
 
     tTour += dt * 1000;
     tEchantillon += dt;
@@ -546,9 +871,36 @@ export function installerF1(fen: HTMLElement, rappels: { tour?: () => void; lanc
       afficherSecteurs(secteurs, record?.secteurs);
       finDeTour();
     }
+    let delta = LONG[i] - LONG[dernierIndex];
+    if (delta < -TOTAL / 2) delta += TOTAL;
+    else if (delta > TOTAL / 2) delta -= TOTAL;
+    cumul += delta;
     dernierIndex = i;
+    horloge += dt;
+    avancerRivaux(dt);
+    const devant = rivaux.filter((r) => r.s > cumul).length;
+    hud.position.textContent = `P${devant + 1}/${rivaux.length + 1}`;
     hud.temps.textContent = formater(tTour);
     hud.vitesse.textContent = String(Math.round(Math.abs(v) * 1.05));
+  }
+
+  // ---------- Adversaires ----------
+  function avancerRivaux(dt: number) {
+    for (const r of rivaux) {
+      const idx = Math.floor(indexA(r.s)) % N;
+      let vmax = r.vmax;
+      // Un peu d'élastique : celui qui est loin devant lève le pied, celui qui est loin derrière insiste
+      const ecart = r.s - cumul;
+      vmax *= ecart > 260 ? 0.93 : ecart < -260 ? 1.07 : 1;
+      const cible = vmax * CIBLE[idx];
+      r.v += Math.max(-520 * dt, Math.min(240 * dt, cible - r.v));
+      r.s += r.v * dt;
+      r.decal += (r.decalCible + Math.sin(horloge * 0.6 + r.phase) * 2.4 - r.decal) * Math.min(1, dt * 1.2);
+      const p = pointA(r.s, r.decal);
+      r.x = p.x;
+      r.y = p.y;
+      r.a = p.a;
+    }
   }
 
   // ---------- Mini-carte ----------
@@ -578,6 +930,7 @@ export function installerF1(fen: HTMLElement, rappels: { tour?: () => void; lanc
       cg.fill();
     };
     if (fantome.visible) point(fantome.position.x, fantome.position.z, 'rgb(201 180 255 / 0.8)');
+    rivaux.forEach((r, k) => point(r.x, r.y, COULEURS_RIVAUX[k]));
     point(voiture.x, voiture.y, '#ffd23f');
     cg.setTransform(1, 0, 0, 1, 0, 0);
   }
@@ -586,10 +939,11 @@ export function installerF1(fen: HTMLElement, rappels: { tour?: () => void; lanc
   let T: Three | null = null;
   let monde: Awaited<ReturnType<typeof construireScene>> | null = null;
   let auto: ReturnType<typeof construireVoiture>;
+  let autosRivales: ReturnType<typeof construireVoiture>[] = [];
   let fantome: import('three').Group = { visible: false, position: { x: 0, z: 0 } } as unknown as import('three').Group;
   let allumerFeux = (_n: number) => {};
-  const camPos = { x: 0, y: 0, z: 0, init: false };
-  let orbite = 0;
+  const camPos = { x: 0, y: 0, z: 0, rx: 0, ry: 0, rz: 0, init: false };
+  let horlogeCam = 0;
 
   async function preparer() {
     if (T) return;
@@ -602,6 +956,11 @@ export function installerF1(fen: HTMLElement, rappels: { tour?: () => void; lanc
     fantome = f.groupe;
     fantome.visible = false;
     monde.scene.add(fantome);
+    autosRivales = COULEURS_RIVAUX.map((c, k) => {
+      const r = construireVoiture(T!, c, false, CASQUES[k]);
+      monde!.scene.add(r.groupe);
+      return r;
+    });
     allumerFeux = (n) => monde!.feux.forEach((m, k) => (m.emissiveIntensity = k < n ? 3 : 0));
     hud.chargement.hidden = true;
     dimensionner();
@@ -619,14 +978,27 @@ export function installerF1(fen: HTMLElement, rappels: { tour?: () => void; lanc
   function dessiner(dt: number) {
     if (!monde || !T) return;
     const { rendu, scene, camera, soleil } = monde;
-    // Voiture
+    // Voiture : un peu de roulis dans les virages, et le nez qui plonge au freinage
     auto.groupe.position.set(voiture.x, 0, voiture.y);
     auto.groupe.rotation.y = -voiture.a;
+    auto.groupe.rotation.x = voiture.braquage * (Math.abs(voiture.v) / 335) * 0.07;
+    auto.groupe.rotation.z = (touches.has('ArrowDown') || touches.has('KeyS') ? -1 : 0) * Math.min(1, Math.abs(voiture.v) / 200) * 0.02;
     const tourne = (voiture.v * dt) / 2.1;
     auto.roues.forEach((r, k) => {
       r.rotation.y -= tourne;
       if (k < 2) r.rotation.z = 0;
     });
+    rivaux.forEach((r, k) => {
+      const g = autosRivales[k];
+      if (!g) return;
+      g.groupe.position.set(r.x, 0, r.y);
+      g.groupe.rotation.y = -r.a;
+      g.roues.forEach((w) => (w.rotation.y -= (r.v * dt) / 2.1));
+    });
+    // Le décor qui vit : éoliennes et grande roue
+    monde.eoliennes.forEach((e, k) => (e.rotation.z += dt * (0.9 + k * 0.08)));
+    monde.grandeRoue.rotation.z += dt * 0.12;
+    monde.nacelles.forEach((n) => (n.rotation.z = -monde!.grandeRoue.rotation.z));
     // Le fantôme du meilleur tour
     if (record?.fantome?.length && etat === 'course') {
       const k = Math.min(record.fantome.length - 1, Math.floor((tTour / 1000) * 30));
@@ -638,41 +1010,46 @@ export function installerF1(fen: HTMLElement, rappels: { tour?: () => void; lanc
 
     // Caméra
     const cx = Math.cos(voiture.a), cz = Math.sin(voiture.a);
+    const vit = Math.min(1, Math.abs(voiture.v) / 335);
     let cible: [number, number, number];
     let regard: [number, number, number];
-    if (etat === 'attente') {
-      // En attendant le départ, la caméra tourne lentement autour de la voiture
-      orbite += dt * 0.25;
-      cible = [voiture.x + Math.cos(orbite) * 70, 30, voiture.y + Math.sin(orbite) * 70];
-      regard = [voiture.x, 4, voiture.y];
+    let fovVoulu = 38;
+    if (vue === 'diagonale') {
+      // Vue de dessus en diagonale : l'angle ne tourne pas avec la voiture, comme dans un jeu d'arcade
+      const az = etat === 'attente' ? 2.36 + Math.sin(horlogeCam * 0.35) * 0.35 : 2.36;
+      const zoom = 1 + vit * 0.2;
+      const avance = etat === 'attente' ? 70 : voiture.v * 0.12;
+      cible = [voiture.x + cx * avance + Math.cos(az) * 150 * zoom, 146 * zoom, voiture.y + cz * avance + Math.sin(az) * 150 * zoom];
+      regard = [voiture.x + cx * avance, 0, voiture.y + cz * avance];
     } else if (vue === 'haut') {
-      cible = [voiture.x - cx * 90, 190, voiture.y - cz * 90];
-      regard = [voiture.x + cx * 40, 0, voiture.y + cz * 40];
-    } else if (vue === 'cockpit') {
-      cible = [voiture.x - cx * 3, 9, voiture.y - cz * 3];
-      regard = [voiture.x + cx * 70, 4, voiture.y + cz * 70];
+      cible = [voiture.x - cx * 20, 330 * (1 + vit * 0.15), voiture.y - cz * 20 + 40];
+      regard = [voiture.x + cx * 30 * vit, 0, voiture.y + cz * 30 * vit];
+      fovVoulu = 40;
     } else {
       const recul = 52 + Math.abs(voiture.v) * 0.04;
       cible = [voiture.x - cx * recul, 24, voiture.y - cz * recul];
       regard = [voiture.x + cx * 30, 6, voiture.y + cz * 30];
+      fovVoulu = 55 + vit * 14;
     }
-    const lissage = vue === 'cockpit' && etat !== 'attente' ? 1 : 1 - Math.exp(-dt * (etat === 'attente' ? 2 : 6));
+    horlogeCam += dt;
+    const lissage = 1 - Math.exp(-dt * (etat === 'attente' ? 2.5 : vue === 'diagonale' ? 9 : 6));
     if (!camPos.init) {
-      Object.assign(camPos, { x: cible[0], y: cible[1], z: cible[2], init: true });
+      Object.assign(camPos, { x: cible[0], y: cible[1], z: cible[2], init: true, rx: regard[0], ry: regard[1], rz: regard[2] });
     }
     camPos.x += (cible[0] - camPos.x) * lissage;
     camPos.y += (cible[1] - camPos.y) * lissage;
     camPos.z += (cible[2] - camPos.z) * lissage;
+    camPos.rx += (regard[0] - camPos.rx) * lissage;
+    camPos.ry += (regard[1] - camPos.ry) * lissage;
+    camPos.rz += (regard[2] - camPos.rz) * lissage;
     camera.position.set(camPos.x, camPos.y, camPos.z);
-    camera.lookAt(regard[0], regard[1], regard[2]);
-    // Un peu plus grand angle quand on va vite : la sensation de vitesse
-    const fov = 55 + Math.min(1, Math.abs(voiture.v) / 340) * 14;
-    if (Math.abs(camera.fov - fov) > 0.1) {
-      camera.fov += (fov - camera.fov) * Math.min(1, dt * 4);
+    camera.lookAt(camPos.rx, camPos.ry, camPos.rz);
+    if (Math.abs(camera.fov - fovVoulu) > 0.1) {
+      camera.fov += (fovVoulu - camera.fov) * Math.min(1, dt * 4);
       camera.updateProjectionMatrix();
     }
     // L'ombre suit la voiture
-    soleil.position.set(voiture.x - 300, 420, voiture.y + 260);
+    soleil.position.set(voiture.x - 260, 420, voiture.y + 180);
     soleil.target.position.set(voiture.x, 0, voiture.y);
     rendu.render(scene, camera);
     dessinerCarte();
@@ -712,8 +1089,8 @@ export function installerF1(fen: HTMLElement, rappels: { tour?: () => void; lanc
   const aMoi = () => !fen.hidden && fen.classList.contains('est-devant');
   const jeu = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyZ', 'KeyQ', 'KeyR', 'KeyC'];
   const changerVue = () => {
-    vue = vue === 'poursuite' ? 'haut' : vue === 'haut' ? 'cockpit' : 'poursuite';
-    message(vue === 'poursuite' ? 'Caméra : poursuite' : vue === 'haut' ? 'Caméra : vue d’hélicoptère' : 'Caméra : embarquée');
+    vue = vue === 'diagonale' ? 'poursuite' : vue === 'poursuite' ? 'haut' : 'diagonale';
+    message(vue === 'diagonale' ? 'Caméra : vue diagonale' : vue === 'poursuite' ? 'Caméra : poursuite' : 'Caméra : vue du dessus');
   };
   addEventListener('keydown', (e) => {
     if (!aMoi() || !jeu.includes(e.code) || (e.target as HTMLElement).closest('input, textarea')) return;

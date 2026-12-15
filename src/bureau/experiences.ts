@@ -430,6 +430,7 @@ export function eteindre() {
 
 export function panique() {
   api.trouver('redemarrage');
+  api.trouver('panique');
   const e = document.createElement('div');
   e.className = 'panique';
   e.innerHTML = `<div class="panique__boite"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20" fill="none" stroke="#fff" stroke-width="3"/><path d="M24 4v20" stroke="#fff" stroke-width="3"/></svg>
@@ -723,6 +724,18 @@ function installerPaint() {
 // =========================================================
 // Les déclencheurs
 // =========================================================
+// Retire d'un coup tout ce qui a été activé : gravité, 1984, lampe, neige, inspecteur, Mission Control
+export function toutEnlever(): string[] {
+  const fait: string[] = [];
+  if (gravite) { gravite(); fait.push('gravité'); }
+  if (mission) { mission(); fait.push('Mission Control'); }
+  if (lampe) { lampe(); fait.push('lampe torche'); }
+  if (neige) { neige(); fait.push('neige'); }
+  if (inspecteur) { inspecteur(); fait.push('inspecteur de design'); }
+  if (html.classList.contains('retro')) { appliquerRetro(false); fait.push('mode 1984'); }
+  return fait;
+}
+
 export const ACTIONS: Record<string, () => void> = {
   gravite: basculerGravite,
   retro: () => basculerRetro(),
@@ -734,6 +747,7 @@ export const ACTIONS: Record<string, () => void> = {
   lampe: basculerLampe,
   neige: basculerNeige,
   inspecter: basculerInspecteur,
+  toutEnlever: () => { toutEnlever(); },
 };
 
 export function installerExperiences(a: Api) {

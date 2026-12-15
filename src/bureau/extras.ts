@@ -1,7 +1,8 @@
 // Les à-côtés du bureau : plein écran, clic droit, fond d'écran, easter eggs, Grand Prix.
 import { installerF1 } from './f1';
 import { fonds } from './fonds';
-import { ACTIONS, installerExperiences } from './experiences';
+import { toutEnlever, installerExperiences } from './experiences';
+import { installerCachettes } from './cachettes';
 
 type Api = {
   ouvrir: (id: string, point?: { x: number; y: number } | null) => boolean;
@@ -12,16 +13,17 @@ type Api = {
 
 // ---------- Easter eggs : la liste, et ce qu'on a déjà trouvé ----------
 export const OEUFS: { id: string; nom: string; indice: string }[] = [
-  { id: 'gravite', nom: 'Gravité', indice: 'Et si Newton passait par le bureau ? (Terminal ou Spotlight)' },
-  { id: 'retro', nom: 'Macintosh 1984', indice: 'Remontez le temps de quarante ans' },
+  { id: 'gravite', nom: 'Gravité', indice: 'L’heure file. Tapotez-la, vite, en haut à droite' },
+  { id: 'retro', nom: 'Macintosh 1984', indice: 'Le numéro de version de ce Mac cache un voyage dans le temps' },
   { id: 'mission', nom: 'Mission Control', indice: 'F3, ou le coin en bas à gauche de l’écran' },
   { id: 'inspecter', nom: 'Inspecteur de design', indice: 'Clic droit sur le bureau, ou ⌥⌘I' },
   { id: 'veille', nom: 'Économiseur d’écran', indice: 'Le coin en bas à droite, ou deux minutes sans bouger' },
   { id: 'coin', nom: 'Le coin parfait', indice: 'Attendez que le logo touche pile un coin' },
   { id: 'redemarrage', nom: 'Redémarrage', indice: 'Le menu du logo, comme sur un vrai Mac' },
-  { id: 'lampe', nom: 'Lampe torche', indice: 'Éteignez la lumière' },
-  { id: 'neige', nom: 'Neige', indice: 'C’est bientôt Noël' },
-  { id: 'paint', nom: 'GabPaint', indice: 'Un logiciel pour dessiner, caché dans Spotlight' },
+  { id: 'lampe', nom: 'Lampe torche', indice: 'Dans la nuit étoilée, un double clic éteint la lumière' },
+  { id: 'neige', nom: 'Neige', indice: 'Dans la corbeille, un fichier est glacé' },
+  { id: 'panique', nom: 'Panique du noyau', indice: 'Videz la corbeille. Plusieurs fois' },
+  { id: 'paint', nom: 'GabPaint', indice: 'Un logiciel de dessin se cache dans la recherche (⌘K)' },
   { id: 'f1', nom: 'Grand Prix', indice: 'Une commande de deux caractères, dans le Terminal' },
   { id: 'tour', nom: 'Un tour bouclé', indice: 'Sans sortir de la piste' },
   { id: 'konami', nom: 'Le code Konami', indice: '↑ ↑ ↓ ↓ ← → ← → B A' },
@@ -136,60 +138,49 @@ export function etendreTerminal(
     }
     trouver('sudo');
   };
-  commandes.rm = (arg) => {
-    if (!/-[a-z]*r[a-z]*f|-[a-z]*f[a-z]*r/.test(arg)) return ecrire('rm : opération refusée, ce bureau est rangé avec soin.', 'erreur');
-    ecrire('Suppression de / en cours…', 'erreur');
-    setTimeout(() => ACTIONS.panique(), 700);
-  };
-  commandes.matrix = () => {
-    pluieMatrix(ctx.term);
-    ecrire('Réveille-toi, recruteur…', 'vert');
-    trouver('matrix');
-  };
-  commandes.cafe = () => {
-    ecrire('☕ Café en préparation…');
-    setTimeout(() => {
-      ecrire('Erreur 418 : je suis une théière.', 'erreur');
-      trouver('cafe');
-    }, 700);
-  };
-  commandes.jarvis = () => {
-    ecrire('JARVIS : Bonjour Monsieur. Tous les systèmes sont opérationnels.', 'violet');
-    ecrire('JARVIS : Puis-je ouvrir la fenêtre de contact pour le recruteur ?', 'violet');
-    trouver('jarvis');
-  };
   commandes.f1 = () => {
     ecrire('Préparation de la monoplace… Bonne course !');
     ouvrir('f1');
   };
-  commandes.fond = () => ouvrir('fond');
-  commandes.paint = () => ouvrir('paint');
-  const experience = (id: string, texte: string) => () => {
-    ecrire(texte, 'violet');
-    setTimeout(() => ACTIONS[id]?.(), 250);
+  // Les commandes de base d'un vrai terminal
+  const REGLAGES_FOND_PAR_DEFAUT = 'mac';
+  commandes.reset = () => {
+    const fait = toutEnlever();
+    if ((localStorage.getItem(CLE_FOND) ?? 'mac') !== REGLAGES_FOND_PAR_DEFAUT) {
+      appliquerFond(REGLAGES_FOND_PAR_DEFAUT);
+      try { localStorage.setItem(CLE_FOND, REGLAGES_FOND_PAR_DEFAUT); } catch { /* rien */ }
+      fait.push('fond d’écran');
+    }
+    if (fait.length) ecrire(`Retiré : ${fait.join(', ')}. Tout est remis en place.`, 'vert');
+    else ecrire('Rien à enlever : le bureau est déjà comme au premier jour.', 'discret');
   };
-  commandes.gravite = experience('gravite', 'Désactivation de la gravité… à vos risques et périls.');
-  commandes.retro = experience('retro', 'Retour en 1984. Bienvenue sur Macintosh.');
-  commandes.mission = experience('mission', 'Mission Control.');
-  commandes.veille = experience('veille', 'Mise en veille de l’écran.');
-  commandes.reboot = experience('redemarrer', 'Redémarrage…');
-  commandes.shutdown = experience('eteindre', 'Extinction…');
-  commandes.lampe = experience('lampe', 'Lumières éteintes. Prenez la lampe.');
-  commandes.neige = experience('neige', 'Il neige !');
-  commandes.inspecter = experience('inspecter', 'Inspecteur de design activé.');
-  commandes.pleinecran = () => basculerPleinEcran();
+  commandes.tout = (arg) => {
+    if (/enlever|effacer|reset|annuler|retirer|normal/.test(arg)) return commandes.reset('');
+    ecrire('Tapez « tout enlever » pour retirer tous les effets du bureau.', 'discret');
+  };
   commandes.date = () => ecrire(new Date().toLocaleString('fr-FR', { dateStyle: 'full', timeStyle: 'short' }));
   commandes.pwd = () => ecrire('/Users/gabriel/portfolio');
   commandes.cd = () => ecrire('Vous êtes déjà au meilleur endroit.');
   commandes.echo = (arg) => ecrire(arg);
-  commandes.vim = () => ecrire('On cherche encore comment quitter vim. Essayez plutôt Figma.');
-  commandes.ping = () => ecrire('PONG. Gabriel répond en général dans la journée.');
-  commandes.courir = () => ecrire('Sortie enregistrée : 10 km, allure tranquille, playlist F1.');
-  commandes.bonjour = () => ecrire('Bonjour ! Ravi de vous voir par ici.');
+  commandes.uname = () => ecrire('Aliermont 26.0 MacGab Pro arm64');
+  commandes.uptime = () => ecrire(`Allumé depuis ${Math.max(1, Math.round(performance.now() / 60000))} min, 1 utilisateur, charge : café.`);
+  commandes.rm = () => ecrire('rm : opération refusée, ce bureau est rangé avec soin.', 'erreur');
   commandes.exit = () => {
     const f = fenTerm();
     if (f) ctx.api()?.fermer(f);
   };
+  // « ouvrir » sait aussi ouvrir les applications du bureau
+  const ouvrirProjet = commandes.ouvrir;
+  const APPS: Record<string, string> = { finder: 'finder', bienvenue: 'bienvenue', lisezmoi: 'bienvenue', corbeille: 'corbeille', reglages: 'fond', fond: 'fond', mac: 'mac', contact: 'contact' };
+  commandes.ouvrir = (arg) => {
+    const cle = arg.toLowerCase().normalize('NFD').replace(/[^a-z]/g, '');
+    if (APPS[cle]) {
+      ecrire(`Ouverture de ${arg}…`);
+      return ouvrir(APPS[cle]);
+    }
+    ouvrirProjet?.(arg);
+  };
+  commandes.open = commandes.ouvrir;
   commandes.secrets = () => {
     const deja = lireOeufs();
     ecrire(`Easter eggs trouvés : ${deja.filter((d) => OEUFS.some((o) => o.id === d)).length}/${OEUFS.length}`);
@@ -210,59 +201,20 @@ export function etendreTerminal(
     ecrire(`cat : ${arg || '?'} : aucun fichier de ce type`, 'erreur');
   };
 
-  commandes['gravité'] = commandes.gravite;
-  commandes['rétro'] = commandes.retro;
-  commandes.redemarrer = commandes.reboot;
-  commandes['redémarrer'] = commandes.reboot;
-  commandes.eteindre = commandes.shutdown;
-  commandes['éteindre'] = commandes.shutdown;
-  commandes.nuit = commandes.lampe;
-  commandes.inspect = commandes.inspecter;
-  commandes.coffee = commandes.cafe;
-  commandes['café'] = commandes.cafe;
   commandes.course = commandes.f1;
   commandes.grandprix = commandes.f1;
-  commandes.run = commandes.courir;
-  commandes.hello = commandes.bonjour;
-  commandes.nano = commandes.vim;
-  commandes.emacs = commandes.vim;
   commandes.quit = commandes.exit;
+  commandes.quitter = commandes.exit;
+  commandes.enlever = commandes.reset;
+  commandes.killall = commandes.reset;
+  commandes.sortir = commandes.exit;
   commandes.eastereggs = commandes.secrets;
-}
-
-function pluieMatrix(term: HTMLElement) {
-  const corps = term.parentElement!;
-  const c = document.createElement('canvas');
-  c.className = 'matrix';
-  corps.append(c);
-  const r = corps.getBoundingClientRect();
-  c.width = r.width;
-  c.height = r.height;
-  const g = c.getContext('2d')!;
-  const taille = 14;
-  const colonnes = Array.from({ length: Math.ceil(r.width / taille) }, () => Math.random() * -30);
-  const lettres = 'アカサタナハマヤラワ0123456789GABRIELROGER';
-  let n = 0;
-  const id = setInterval(() => {
-    g.fillStyle = 'rgb(0 0 0 / 0.12)';
-    g.fillRect(0, 0, c.width, c.height);
-    g.fillStyle = '#7cff9b';
-    g.font = `${taille}px monospace`;
-    colonnes.forEach((y, k) => {
-      g.fillText(lettres[Math.floor(Math.random() * lettres.length)], k * taille, y * taille);
-      colonnes[k] = y * taille > c.height && Math.random() > 0.96 ? 0 : y + 1;
-    });
-    if (++n > 140) {
-      clearInterval(id);
-      c.classList.add('est-sortie');
-      setTimeout(() => c.remove(), 500);
-    }
-  }, 40);
 }
 
 // ---------- Tout le reste ----------
 export function installerExtras(api: Api) {
   installerExperiences({ ouvrir: (id) => api.ouvrir(id), devant: api.devant, mobile: api.mobile, trouver, banniere });
+  installerCachettes({ trouver, banniere });
   // Fond d'écran choisi
   try { appliquerFond(localStorage.getItem(CLE_FOND) ?? 'mac'); } catch { appliquerFond('mac'); }
   majVerrous();

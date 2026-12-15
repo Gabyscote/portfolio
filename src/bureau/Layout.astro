@@ -86,18 +86,10 @@ const recherchables = [
   { type: 'App', titre: 'Finder', sous: 'Les projets par catégorie', icone: 'finder', mots: 'finder fichiers dossiers catégories parcourir', ouvrir: 'finder' },
   { type: 'App', titre: 'Terminal', sous: 'Pour les curieux', icone: 'terminal', mots: 'terminal console commande zsh', ouvrir: 'terminal' },
   { type: 'App', titre: 'Bienvenue', sous: 'Lisez-moi', icone: 'texte', mots: 'bienvenue lisez-moi présentation', ouvrir: 'bienvenue' },
-  { type: 'App', titre: 'Grand Prix', sous: 'Un tour de piste ?', icone: 'f1', mots: 'f1 formule 1 course jeu voiture circuit grand prix', ouvrir: 'f1' },
   { type: 'Réglage', titre: "Fond d'écran", sous: 'Changer le fond du bureau', icone: 'reglages', mots: 'fond écran wallpaper réglages thème couleur', ouvrir: 'fond' },
   { type: 'App', titre: 'Corbeille', sous: 'Ce qui n’a pas été retenu', icone: 'corbeille', mots: 'corbeille poubelle supprimés', ouvrir: 'corbeille' },
   { type: 'App', titre: 'À propos de ce Mac', sous: 'MacGab Pro', icone: 'mac', mots: 'mac à propos ordinateur système', ouvrir: 'mac' },
   { type: 'App', titre: 'GabPaint', sous: 'Dessinez quelque chose', icone: 'paint', mots: 'paint dessin dessiner peinture pinceau', ouvrir: 'paint' },
-  { type: 'Expérience', titre: 'Mission Control', sous: 'Toutes les fenêtres côte à côte (F3)', icone: 'reglages', mots: 'mission control fenêtres exposé', experience: 'mission' },
-  { type: 'Expérience', titre: 'Gravité', sous: 'Tout tombe. Attrapez et lancez', icone: 'reglages', mots: 'gravité gravite physique tomber', experience: 'gravite' },
-  { type: 'Expérience', titre: 'Macintosh 1984', sous: 'Le bureau en noir et blanc', icone: 'reglages', mots: 'rétro retro 1984 macintosh vieux pixel', experience: 'retro' },
-  { type: 'Expérience', titre: 'Inspecteur de design', sous: 'Tailles, typo et couleurs au survol', icone: 'reglages', mots: 'inspecter inspecteur design typo couleurs mesures', experience: 'inspecter' },
-  { type: 'Expérience', titre: 'Lampe torche', sous: 'Le bureau dans le noir', icone: 'reglages', mots: 'lampe torche nuit noir', experience: 'lampe' },
-  { type: 'Expérience', titre: 'Neige', sous: 'Faire neiger sur le bureau', icone: 'reglages', mots: 'neige noël hiver flocons', experience: 'neige' },
-  { type: 'Expérience', titre: "Économiseur d'écran", sous: 'Le logo qui rebondit', icone: 'reglages', mots: 'économiseur veille écran logo', experience: 'veille' },
 ];
 ---
 
@@ -1259,8 +1251,12 @@ const recherchables = [
             ecrire('  portfolio        ouvre le portfolio');
             ecrire('  contact          ouvre la fenêtre de contact');
             ecrire('  cv               ouvre mon CV');
-            ecrire('  effacer          vide le terminal');
-            ecrire('… et quelques commandes cachées. Tapez « secrets » pour suivre vos trouvailles.', 'discret');
+            ecrire('  effacer          vide le terminal (aussi : clear)');
+            ecrire('  tout enlever     retire tous les effets du bureau');
+            ecrire('  historique       les commandes déjà tapées');
+            ecrire('  date, neofetch   l’heure et la fiche du Mac');
+            ecrire('  exit             ferme le terminal');
+            ecrire('… et une commande cachée. Tapez « secrets » pour suivre vos trouvailles.', 'discret');
           },
           qui: () => {
             ecrire('Gabriel Roger, étudiant designer numérique à NFS Rouen.');
@@ -1298,6 +1294,8 @@ const recherchables = [
 
         const historique: string[] = [];
         let rang = 0;
+        commandes.historique = () => historique.forEach((h, k) => ecrire(`  ${String(k + 1).padStart(3)}  ${h}`));
+        commandes.history = commandes.historique;
         const executer = (saisie: string) => {
           ecrire(`gabriel@portfolio ~ % ${saisie}`, 'saisie');
           if (saisie.trim()) historique.push(saisie.trim());

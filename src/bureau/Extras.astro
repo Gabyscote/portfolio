@@ -13,7 +13,8 @@ const corbeille = [
   { nom: 'mot-de-passe.txt', icone: 'texte', mot: '•••••••• Bien essayé.' },
   { nom: 'maquette_sans_grille.fig', icone: 'texte', mot: 'Une maquette sans grille, c’est une F1 sans aileron.' },
   { nom: 'lorem_ipsum_v12.docx', icone: 'texte', mot: 'Le vrai texte arrive bientôt. Promis.' },
-] as const;
+  { nom: 'flocon_de_neige.png', icone: 'texte', mot: 'Il fond au toucher…', secret: 'neige' },
+] as { nom: string; icone: string; mot: string; secret?: string }[];
 ---
 
 <!-- Grand Prix -->
@@ -24,7 +25,7 @@ const corbeille = [
     <p class="gp__chargement" data-gp-chargement hidden>Préparation du circuit…</p>
     <div class="gp__hud" aria-live="off">
       <div class="gp__bloc">
-        <span>Tour <b data-gp-tour>1</b></span>
+        <span>Tour <b data-gp-tour>1</b> · <b data-gp-position>P6/6</b></span>
         <strong data-gp-temps>0:00.000</strong>
         <span class="gp__secteurs"><i data-gp-secteur>S1</i><i data-gp-secteur>S2</i><i data-gp-secteur>S3</i></span>
       </div>
@@ -100,7 +101,7 @@ const corbeille = [
       <div><dt>Mémoire</dt><dd>16 Go, dont 8 de stats de F1</dd></div>
       <div><dt>Démarrage</dt><dd>Portfolio HD</dd></div>
       <div><dt>N° de série</dt><dd>ALT-ROUEN-2026</dd></div>
-      <div><dt>macOS</dt><dd>Aliermont 26.0</dd></div>
+      <div><dt>macOS</dt><dd data-secret="version">Aliermont 26.0</dd></div>
     </dl>
     <a class="btn" href={`${base}a-propos/`}>Plus d'infos…</a>
     <p class="a-propos-mac__legal">™ et © 2026 Gabriel Roger. Tous droits réservés, sauf celui de m'embaucher.</p>
@@ -118,7 +119,7 @@ const corbeille = [
       {
         corbeille.map((f) => (
           <li>
-            <button type="button" class="fichier" data-dechet={f.mot}>
+            <button type="button" class="fichier" data-dechet={f.mot} data-secret={f.secret}>
               <Icone type={f.icone} />
               <span>{f.nom}</span>
             </button>
